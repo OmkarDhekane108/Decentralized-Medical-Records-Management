@@ -60,7 +60,7 @@ public class MailService {
                     "   Username : " + username + "\n" +
                     "   Password : " + password + "\n\n" +
                     "Please change your password after first login.\n" +
-                    "Login at: http://localhost:5501/login.html\n\n" +
+                    "Login at: http://localhost:5501/index.html\n\n" +
                     "— SecureMedChain Team"
                 );
                 mailSender.send(msg);

@@ -1,9 +1,8 @@
-@'
 {
     "version": "0.2.0",
     "compounds": [
         {
-            "name": "Full Stack (Backend + Frontend + Browser)",
+            "name": "Full Stack (Backend + Frontend)",
             "configurations": [
                 "MedVaultApplication (Backend)",
                 "Start Frontend Server"
@@ -17,14 +16,13 @@
             "name": "MedVaultApplication (Backend)",
             "request": "launch",
             "mainClass": "com.medvault.MedVaultApplication",
-            "projectName": "com.medvault-medvault-backend",
-            "timeout": 30000
+            "projectName": "com.medvault-medvault-backend"
         },
         {
             "type": "node-terminal",
             "name": "Start Frontend Server",
             "request": "launch",
-            "command": "npx http-server -p 5501 -c-1 .",
+            "command": "npx http-server public -p 5501 -c-1",
             "cwd": "${workspaceFolder}",
             "serverReadyAction": {
                 "pattern": "Available on:",
@@ -34,5 +32,3 @@
         }
     ]
 }
-'@ | Set-Content -Path .vscode\launch.json -Encoding UTF8
-Get-Content .vscode\launch.json

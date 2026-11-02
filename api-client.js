@@ -32,7 +32,7 @@ async function apiRequest(path, { method = "GET", body, auth = true } = {}) {
   if (res.status === 401) {
     localStorage.removeItem("mc_token");
     localStorage.removeItem("mc_role");
-    window.location.href = "login.html";
+    window.location.replace("index.html");
     throw new Error("Unauthorized");
   }
 
@@ -120,5 +120,5 @@ async function apiLogout() {
   localStorage.removeItem("mc_role");
   localStorage.removeItem("mc_username");
   localStorage.removeItem("mc_fullName");
-  window.location.href = "login.html";
+  window.location.replace("index.html");
 }

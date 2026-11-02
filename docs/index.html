@@ -1,57 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Login - Medical Records</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedChain — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Self-contained: no dependency on style.css */
+  :root { --bg:#0B1B33; --bg2:#12284A; --teal:#00ADB5; --cyan:#00F5E4; --ink:#0F172A; --muted:#64748B; --soft:#94A3B8; --line:#E2E8F0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Plus Jakarta Sans","Segoe UI",system-ui,Arial,sans-serif; color:#fff; min-height:100vh;
+         background:radial-gradient(circle at 20% 30%, #12335A 0%, transparent 45%), linear-gradient(135deg,var(--bg),var(--bg2)); }
+  .page { min-height:100vh; display:grid; grid-template-columns:1fr 480px; gap:40px; align-items:center; padding:40px 64px; }
+
+  /* LEFT */
+  .brand { max-width:960px; }
+  .logo { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:800; color:var(--cyan); margin-bottom:40px; }
+  .logo span:first-child { font-size:30px; }
+  .hero-ic { font-size:64px; margin-bottom:24px; }
+  h1 { font-size:46px; line-height:1.15; font-weight:800; letter-spacing:-.5px; }
+  .lead { margin-top:22px; max-width:480px; color:#9FB3CE; font-size:16px; line-height:1.7; }
+  .built { margin-top:8px; color:#9FB3CE; font-style:italic; font-size:15px; }
+
+  .features { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:34px; }
+  .feat { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px;
+          background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); }
+  .feat .ic { font-size:24px; }
+  .feat b { display:block; font-size:14px; }
+  .feat span { font-size:12.5px; color:#9FB3CE; }
+
+  .stats { display:flex; gap:26px; margin-top:34px; flex-wrap:wrap; }
+  .stats b { display:block; font-size:32px; font-weight:800; color:var(--cyan); line-height:1.1; }
+  .stats span { font-size:12px; color:#9FB3CE; }
+
+  /* CARD */
+  .card { background:#F8F9FA; color:var(--ink); border-radius:26px; padding:34px 36px; box-shadow:0 30px 70px rgba(0,0,0,.45); }
+  .card-ic { width:66px; height:66px; margin:0 auto 12px; border-radius:18px; background:#D9F4F5; display:grid; place-items:center; font-size:30px; }
+  .card h2 { text-align:center; font-size:28px; font-weight:800; }
+  .sub { text-align:center; color:var(--muted); font-size:14px; margin:6px 0 20px; }
+
+  .tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; background:#EEF2F6; padding:5px; border-radius:14px; margin-bottom:22px; }
+  .tab { border:0; background:transparent; border-radius:10px; padding:9px 2px; font:inherit; font-size:12px; font-weight:600; color:#475569;
+         cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .tab .e { font-size:16px; }
+  .tab.active { background:#fff; color:var(--teal); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  .tab:hover:not(.active) { color:var(--ink); }
+
+  label { display:block; font-size:12.5px; font-weight:700; letter-spacing:.4px; color:#334155; text-transform:uppercase; margin:16px 0 7px; }
+  input[type=text], input[type=password] { width:100%; padding:13px 16px; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:15px; background:#fff; color:var(--ink); }
+  input:focus, .tab:focus-visible, .chip:focus-visible, .eye:focus-visible, #btn:focus-visible { outline:2px solid var(--teal); outline-offset:2px; border-color:transparent; }
+  .pw { position:relative; } .pw input { padding-right:46px; }
+  .eye { position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:none; font-size:18px; cursor:pointer; }
+
+  #btn { width:100%; margin-top:22px; padding:14px; border:0; border-radius:14px; font:inherit; font-size:16px; font-weight:700; color:#fff; cursor:pointer;
+         background:linear-gradient(90deg,#00B4BC,#008C95); box-shadow:0 8px 20px rgba(0,173,181,.35); }
+  #btn:disabled { opacity:.6; cursor:wait; }
+  #err { display:none; color:#DC2626; font-size:13px; text-align:center; margin-top:10px; }
+
+  .divider { display:flex; align-items:center; gap:12px; margin:16px 0 12px; font-size:12px; color:var(--soft); }
+  .divider::before, .divider::after { content:""; flex:1; height:1px; background:var(--line); }
+  .demo { display:flex; flex-wrap:wrap; gap:6px 10px; padding:12px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; }
+  .chip { border:0; background:transparent; font:inherit; font-size:12.5px; font-weight:700; color:#15803D; cursor:pointer; padding:4px 6px; border-radius:6px; }
+  .chip:hover { background:#DCFCE7; }
+  .reg { text-align:center; font-size:13.5px; color:var(--muted); margin-top:18px; }
+  .reg a { color:var(--teal); font-weight:700; text-decoration:none; }
+  .reg a:hover { text-decoration:underline; }
+
+  @media (max-width:1200px) { .page { grid-template-columns:1fr; padding:32px 24px; } .features { grid-template-columns:repeat(2,1fr); } .card { max-width:480px; width:100%; margin:0 auto; } }
+  @media (max-width:520px) { h1 { font-size:34px; } .card { padding:26px 20px; } .tab { font-size:10.5px; } }
+</style>
 </head>
 <body>
-    <div class="login-container">
-        <h2>Medical Records Login</h2>
-        <form id="loginForm">
-            <label>Username</label>
-            <input type="text" id="username" placeholder="Enter username" required>
+<div class="page">
 
-            <label>Password</label>
-            <input type="password" id="password" placeholder="Enter password" required>
+  <!-- LEFT -->
+  <section class="brand">
+    <div class="logo"><span>⛓️</span><span>SecureMedChain</span></div>
+    <div class="hero-ic">🏥</div>
+    <h1>Your Health,<br>Your Control.</h1>
+    <p class="lead">Blockchain-secured medical records. Patient-controlled access. Tamper-evident by design.</p>
+    <p class="built">Built with Spring Boot 3 · SHA-256 Chain · IPFS Storage</p>
 
-            <label>Login As</label>
-            <select id="role">
-                <option value="Patient">Patient</option>
-                <option value="Doctor">Doctor</option>
-                <option value="Admin">Admin</option>
-            </select>
-
-            <button type="submit">Login</button>
-            <p id="errorMsg" style="color: red; display: none; margin-top: 10px;"></p>
-        </form>
+    <div class="features">
+      <div class="feat"><div class="ic">📋</div><div><b>Medical Records</b><span>Secure &amp; Immutable</span></div></div>
+      <div class="feat"><div class="ic">📅</div><div><b>Appointments</b><span>Book in seconds</span></div></div>
+      <div class="feat"><div class="ic">🔒</div><div><b>Blockchain</b><span>SHA-256 Verified</span></div></div>
+      <div class="feat"><div class="ic">🩺</div><div><b>Prescriptions</b><span>JPG, PDF, PNG</span></div></div>
     </div>
 
-    <script>
-        // Demo hardcoded credentials (matches Authentication.java)
-        const USERS = {
-            "patient1": { password: "patient123", role: "Patient" },
-            "doctor1":  { password: "doctor123",  role: "Doctor" },
-            "admin1":   { password: "admin123",   role: "Admin" }
-        };
+    <div class="stats">
+      <div><b>4+</b><span>Hospitals</span></div>
+      <div><b>SHA-256</b><span>Encryption</span></div>
+      <div><b>IPFS</b><span>Storage</span></div>
+    </div>
+  </section>
 
-        document.getElementById("loginForm").addEventListener("submit", function (e) {
-            e.preventDefault();
-            const username = document.getElementById("username").value.trim();
-            const password = document.getElementById("password").value;
-            const role = document.getElementById("role").value;
-            const errorMsg = document.getElementById("errorMsg");
+  <!-- RIGHT -->
+  <section class="card">
+    <div class="card-ic" id="ic">🔒</div>
+    <h2>Welcome Back</h2>
+    <p class="sub" id="sub">Sign in to your MedChain account</p>
 
-            const user = USERS[username];
-            if (user && user.password === password && user.role === role) {
-                localStorage.setItem("loggedInUser", username);
-                localStorage.setItem("loggedInRole", role);
-                window.location.href = "dashboard.html";
-            } else {
-                errorMsg.textContent = "Invalid username, password, or role.";
-                errorMsg.style.display = "block";
-            }
-        });
-    </script>
+    <div class="tabs" id="tabs" role="tablist"></div>
+
+    <form id="form" novalidate>
+      <label for="u">Username</label>
+      <input type="text" id="u" placeholder="Enter your username" autocomplete="username">
+      <label for="p">Password</label>
+      <div class="pw">
+        <input type="password" id="p" placeholder="Enter your password" autocomplete="current-password">
+        <button type="button" class="eye" id="eye" aria-label="Show password">👁️</button>
+      </div>
+      <button type="submit" id="btn">Sign In →</button>
+      <p id="err" role="alert"></p>
+    </form>
+
+    <div id="demoWrap">
+      <div class="divider">Quick Access</div>
+      <div class="demo" id="demo"></div>
+    </div>
+
+    <p class="reg">Don't have an account? <a href="register.html">Register here</a></p>
+  </section>
+</div>
+
+<script src="api-client.js"></script>
+<script src="user-store.js"></script>
+<script>
+  /* Set DEMO_MODE = false for production: hides Quick Access and disables the offline demo fallback. */
+  const DEMO_MODE = true;
+
+  const ROLES = {
+    PATIENT:  { e:"🧑‍⚕️", tab:"Patient",  sub:"Access your medical vault & appointments",             dash:"patient-dashboard.html",  demo:["patient1","patient123","John Carter"] },
+    DOCTOR:   { e:"👨‍⚕️", tab:"Doctor",   sub:"Clinical records, E-prescriptions & queue",           dash:"doctor-dashboard.html",   demo:["doctor1","doctor123","Dr. Sarah Chen"] },
+    HOSPITAL: { e:"🏥",   tab:"Hospital", sub:"Check-in, live emergency bed grid & billing",          dash:"hospital-dashboard.html", demo:["hosp001","hospital123","City Multispecialty Hospital"] },
+    PHARMACY: { e:"💊",   tab:"Pharmacy", sub:"E-prescription fulfillment & drug inventory",          dash:"pharmacy-dashboard.html", demo:["pharmacy1","pharmacy123","Chief Pharmacist"] },
+    ADMIN:    { e:"🛡️",   tab:"Admin",    sub:"Ledger verification, security audit & compliance",     dash:"admin-dashboard.html",    demo:["admin1","admin123","System Admin"] }
+  };
+  const DEFAULT_SUB = "Sign in to your MedChain account";
+  let role = "PATIENT";
+  const $ = id => document.getElementById(id);
+
+  // Build tabs + all 5 Quick Access logins from one list
+  Object.entries(ROLES).forEach(([k, r]) => {
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tab" + (k === role ? " active" : ""); t.dataset.role = k;
+    t.innerHTML = `<span class="e">${r.e}</span>${r.tab}`;
+    t.onclick = () => setRole(k);
+    $("tabs").appendChild(t);
+
+    if (DEMO_MODE) {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "chip";
+      c.textContent = `${r.e} ${r.demo[0]} / ${r.demo[1]}`;
+      c.onclick = () => { setRole(k); $("u").value = r.demo[0]; $("p").value = r.demo[1]; };
+      $("demo").appendChild(c);
+    }
+  });
+  if (!DEMO_MODE) $("demoWrap").remove();
+
+  function setRole(k) {
+    role = k;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.role === k));
+    $("sub").textContent = ROLES[k].sub;
+  }
+
+  $("eye").onclick = () => {
+    const show = $("p").type === "password";
+    $("p").type = show ? "text" : "password";
+    $("eye").textContent = show ? "🙈" : "👁️";
+    $("eye").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  };
+
+  // Offline fallbacks: exact credentials only
+  function demoLogin(u, p, r) {
+    const d = ROLES[r].demo;
+    return (DEMO_MODE && u.toLowerCase() === d[0] && p === d[1])
+      ? { token: "DEMO_TOKEN_" + Date.now(), username: d[0], role: r, fullName: d[2] } : null;
+  }
+  function storeLogin(u, p, r) {
+    if (typeof UserStore === "undefined") return null;
+    const f = UserStore.getAllUsers().find(x => (x.username || "").toLowerCase() === u.toLowerCase() && (x.role || "").toUpperCase() === r);
+    return (f && f.password && f.password === p)
+      ? { token: "STORE_TOKEN_" + Date.now(), username: f.username, role: f.role, fullName: f.fullName || f.username } : null;
+  }
+
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const u = $("u").value.trim(), p = $("p").value, btn = $("btn"), err = $("err");
+    err.style.display = "none";
+    if (!u || !p) { err.textContent = "Enter your username and password."; err.style.display = "block"; return; }
+    btn.disabled = true; btn.textContent = "Signing in…";
+    try {
+      let res;
+      try { res = await apiLogin(u, p, role); }                         // real backend first
+      catch (be) { res = demoLogin(u, p, role) || storeLogin(u, p, role); if (!res) throw be; }
+
+      const r = String(res.role || role).toUpperCase();
+      localStorage.setItem("mc_token", res.token);
+      localStorage.setItem("mc_username", res.username);
+      localStorage.setItem("mc_role", r);
+      localStorage.setItem("mc_fullName", res.fullName || res.username);
+      if (r === "HOSPITAL") localStorage.setItem("mc_hospital_id", "H001");
+      window.location.href = (ROLES[r] || ROLES.PATIENT).dash;
+    } catch (ex) {
+      err.textContent = (ex && ex.message) || "Login failed. Check your username, password and selected role.";
+      err.style.display = "block";
+      btn.disabled = false; btn.textContent = "Sign In →";
+    }
+  });
+</script>
 </body>
 </html>
