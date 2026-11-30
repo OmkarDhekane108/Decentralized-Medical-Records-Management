@@ -30,6 +30,8 @@ public class AuthController {
     private final OtpService otpService;
     private final MailService mailService;
     private final SmsService smsService;
+    @org.springframework.beans.factory.annotation.Value("${sms.enabled:false}") private boolean smsOn;
+    @org.springframework.beans.factory.annotation.Value("${spring.mail.enabled:false}") private boolean mailOn;
     private final CredentialGeneratorService credentialGenerator;
 
     private static final String UPLOAD_DIR = "uploads/profile-pictures";
@@ -113,7 +115,7 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ErrorResponse("Failed to send OTP: " + e.getMessage()));
         }
-        return ResponseEntity.ok(new SimpleMessageResponse("OTP sent to mobile number."));
+        java.util.Map<String,Object> demoBody = new java.util.HashMap<>(); demoBody.put("message", "OTP sent to mobile number."); if (!smsOn) demoBody.put("demoOtp", otp); return ResponseEntity.ok(demoBody);
     }
 
     @PostMapping("/verify-otp")
@@ -141,7 +143,7 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(500).body(new ErrorResponse("Failed to send OTP email: " + e.getMessage()));
         }
-        return ResponseEntity.ok(new SimpleMessageResponse("OTP sent to email."));
+        java.util.Map<String,Object> demoBody = new java.util.HashMap<>(); demoBody.put("message", "OTP sent to email."); if (!mailOn) demoBody.put("demoOtp", otp); return ResponseEntity.ok(demoBody);
     }
 
     @PostMapping("/verify-email-otp")

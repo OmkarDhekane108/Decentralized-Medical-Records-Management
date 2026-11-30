@@ -121,4 +121,24 @@ async function apiLogout() {
   localStorage.removeItem("mc_username");
   localStorage.removeItem("mc_fullName");
   window.location.replace("index.html");
-}
+}/* DEMO_OTP_PATCH */
+(function () {
+  function showDemo(data, inputId) {
+    if (data && data.demoOtp) {
+      setTimeout(function () {
+        var el = document.getElementById(inputId);
+        if (el) { el.value = data.demoOtp; el.dispatchEvent(new Event("input", { bubbles: true })); }
+      }, 150);
+      alert("Demo OTP: " + data.demoOtp);
+    }
+    return data;
+  }
+  async function sendDemo(path, body, inputId, failMsg) {
+    const res = await fetch(API_BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.error || data.message || failMsg);
+    return showDemo(data, inputId);
+  }
+  apiSendOtp = function (mobile) { return sendDemo("/send-otp", { mobile: mobile }, "mobileOtp", "Failed to send OTP."); };
+  apiSendEmailOtp = function (email) { return sendDemo("/send-email-otp", { email: email }, "emailOtp", "Failed to send OTP."); };
+})();

@@ -1,5 +1,6 @@
-// Point this at your Spring Boot backend.
-const API_ORIGIN = "http://localhost:8081";
+// Auto-detect local vs production (GitHub Pages -> Render backend)
+const IS_LOCAL = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+const API_ORIGIN = window.MEDCHAIN_API_ORIGIN || (IS_LOCAL ? "http://localhost:8081" : "https://securemedchain-backend.onrender.com");
 const API_BASE = API_ORIGIN + "/api/auth";
 
 function getToken() { return localStorage.getItem("mc_token"); }
