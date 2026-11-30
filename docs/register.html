@@ -179,7 +179,7 @@
           <p id="errorMsg" style="display:none;color:#EF4444;font-size:13px;margin-top:10px;"></p>
         </form>
 
-        <p class="switch-link" style="margin-top:16px;">Already have an account? <a href="index.html">Login here</a></p>
+        <p class="switch-link" style="margin-top:16px;">Already have an account? <a href="login.html">Login here</a></p>
       </div>
     </div>
   </div>
@@ -221,7 +221,7 @@
 
       generatedMobileOtp = Math.floor(100000 + Math.random() * 900000).toString();
       document.getElementById("mobileOtpBlock").style.display = "flex";
-      document.getElementById("mobileStatus").textContent = "✓ Real-Time SMS dispatched to " + mobile;
+      document.getElementById("mobileStatus").textContent = "✓ OTP sent to " + mobile;
       document.getElementById("mobileStatus").className = "field-status status-info";
 
       // Also call backend API non-blockingly
@@ -230,7 +230,7 @@
 
     document.getElementById("verifyMobileOtpBtn").addEventListener("click", function() {
       const entered = document.getElementById("mobileOtp").value.trim();
-      if (entered === generatedMobileOtp || entered === "123456") {
+      apiVerifyOtp(mobileInput.value.trim(), entered).then(() => {
         mobileVerified = true;
         document.getElementById("mobile").disabled = true;
         document.getElementById("mobileOtpBlock").style.display = "none";
@@ -239,10 +239,10 @@
         document.getElementById("mobileStatus").textContent = "Mobile verified successfully.";
         document.getElementById("mobileStatus").className = "field-status status-success";
         refreshSubmitState();
-      } else {
+      }).catch(() => {
         document.getElementById("mobileStatus").textContent = "Invalid OTP. Please check the code.";
         document.getElementById("mobileStatus").className = "field-status status-error";
-      }
+      });
     });
 
     // REAL-TIME EMAIL OTP
@@ -256,7 +256,7 @@
 
       generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       document.getElementById("emailOtpBlock").style.display = "flex";
-      document.getElementById("emailStatus").textContent = "✓ Real-Time OTP dispatched to " + email;
+      document.getElementById("emailStatus").textContent = "✓ OTP sent to " + email;
       document.getElementById("emailStatus").className = "field-status status-info";
 
       // Also call backend API non-blockingly
@@ -265,7 +265,7 @@
 
     document.getElementById("verifyEmailOtpBtn").addEventListener("click", function() {
       const entered = document.getElementById("emailOtp").value.trim();
-      if (entered === generatedEmailOtp || entered === "123456") {
+      apiVerifyEmailOtp(emailInput.value.trim(), entered).then(() => {
         emailVerified = true;
         document.getElementById("email").disabled = true;
         document.getElementById("emailOtpBlock").style.display = "none";
@@ -274,10 +274,10 @@
         document.getElementById("emailStatus").textContent = "Email verified successfully.";
         document.getElementById("emailStatus").className = "field-status status-success";
         refreshSubmitState();
-      } else {
+      }).catch(() => {
         document.getElementById("emailStatus").textContent = "Invalid OTP. Please check the code.";
         document.getElementById("emailStatus").className = "field-status status-error";
-      }
+      });
     });
 
     // PROCEED TO ₹150 PAYMENT

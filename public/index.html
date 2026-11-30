@@ -3,213 +3,860 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MedChain — Login</title>
+<title>SecureMedChain — Decentralized Medical Records</title>
+<meta name="description" content="Blockchain-secured medical records management system. Patient-controlled access, tamper-evident by design.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  /* Self-contained: no dependency on style.css */
-  :root { --bg:#0B1B33; --bg2:#12284A; --teal:#00ADB5; --cyan:#00F5E4; --ink:#0F172A; --muted:#64748B; --soft:#94A3B8; --line:#E2E8F0; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:"Plus Jakarta Sans","Segoe UI",system-ui,Arial,sans-serif; color:#fff; min-height:100vh;
-         background:radial-gradient(circle at 20% 30%, #12335A 0%, transparent 45%), linear-gradient(135deg,var(--bg),var(--bg2)); }
-  .page { min-height:100vh; display:grid; grid-template-columns:1fr 480px; gap:40px; align-items:center; padding:40px 64px; }
+/* ================================================================
+   SecureMedChain — Landing Page
+   Color System: Ink Navy / Teal / Cyan / White
+   ================================================================ */
+:root {
+  --bg: #050D1A;
+  --bg2: #0B1B33;
+  --bg3: #12284A;
+  --teal: #00ADB5;
+  --teal-light: #00D4DE;
+  --cyan: #00F5E4;
+  --mint: #00E676;
+  --coral: #FF5252;
+  --amber: #FFB300;
+  --white: #FFFFFF;
+  --muted: #94A3B8;
+  --soft: #CBD5E1;
+  --ink: #0F172A;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
 
-  /* LEFT */
-  .brand { max-width:960px; }
-  .logo { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:800; color:var(--cyan); margin-bottom:40px; }
-  .logo span:first-child { font-size:30px; }
-  .hero-ic { font-size:64px; margin-bottom:24px; }
-  h1 { font-size:46px; line-height:1.15; font-weight:800; letter-spacing:-.5px; }
-  .lead { margin-top:22px; max-width:480px; color:#9FB3CE; font-size:16px; line-height:1.7; }
-  .built { margin-top:8px; color:#9FB3CE; font-style:italic; font-size:15px; }
+/* ---- Animated gradient mesh background ---- */
+.mesh-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(0,173,181,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 70%, rgba(0,245,228,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 50% 10%, rgba(0,173,181,0.06) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg2) 50%, var(--bg));
+}
 
-  .features { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:34px; }
-  .feat { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px;
-          background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); }
-  .feat .ic { font-size:24px; }
-  .feat b { display:block; font-size:14px; }
-  .feat span { font-size:12.5px; color:#9FB3CE; }
+/* ---- Container ---- */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
-  .stats { display:flex; gap:26px; margin-top:34px; flex-wrap:wrap; }
-  .stats b { display:block; font-size:32px; font-weight:800; color:var(--cyan); line-height:1.1; }
-  .stats span { font-size:12px; color:#9FB3CE; }
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 16px 0;
+  background: rgba(5,13,26,0.75);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.navbar.scrolled {
+  background: rgba(5,13,26,0.92);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 800;
+}
+.nav-logo .icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal), #008891);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 14px rgba(0,173,181,0.3);
+}
+.nav-logo span { background: linear-gradient(90deg, #fff, #B0E0E6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  padding: 10px 24px; border-radius: 10px; font-weight: 700; font-size: 14px;
+  background: linear-gradient(135deg, var(--teal), #008891);
+  color: var(--white) !important;
+  box-shadow: 0 4px 16px rgba(0,173,181,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,173,181,0.4); }
 
-  /* CARD */
-  .card { background:#F8F9FA; color:var(--ink); border-radius:26px; padding:34px 36px; box-shadow:0 30px 70px rgba(0,0,0,.45); }
-  .card-ic { width:66px; height:66px; margin:0 auto 12px; border-radius:18px; background:#D9F4F5; display:grid; place-items:center; font-size:30px; }
-  .card h2 { text-align:center; font-size:28px; font-weight:800; }
-  .sub { text-align:center; color:var(--muted); font-size:14px; margin:6px 0 20px; }
+/* Mobile menu */
+.hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+.hamburger svg { stroke: var(--white); }
 
-  .tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; background:#EEF2F6; padding:5px; border-radius:14px; margin-bottom:22px; }
-  .tab { border:0; background:transparent; border-radius:10px; padding:9px 2px; font:inherit; font-size:12px; font-weight:600; color:#475569;
-         cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
-  .tab .e { font-size:16px; }
-  .tab.active { background:#fff; color:var(--teal); box-shadow:0 2px 8px rgba(0,0,0,.1); }
-  .tab:hover:not(.active) { color:var(--ink); }
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding-top: 80px;
+  position: relative;
+}
+.hero-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  width: 100%;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 20px;
+  background: rgba(0,173,181,0.1);
+  border: 1px solid rgba(0,173,181,0.25);
+  font-size: 12px; font-weight: 700; color: var(--cyan);
+  margin-bottom: 24px;
+  animation: fadeDown 0.6s ease-out;
+}
+.hero-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-  label { display:block; font-size:12.5px; font-weight:700; letter-spacing:.4px; color:#334155; text-transform:uppercase; margin:16px 0 7px; }
-  input[type=text], input[type=password] { width:100%; padding:13px 16px; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:15px; background:#fff; color:var(--ink); }
-  input:focus, .tab:focus-visible, .chip:focus-visible, .eye:focus-visible, #btn:focus-visible { outline:2px solid var(--teal); outline-offset:2px; border-color:transparent; }
-  .pw { position:relative; } .pw input { padding-right:46px; }
-  .eye { position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:none; font-size:18px; cursor:pointer; }
+.hero h1 {
+  font-size: clamp(38px, 5.5vw, 64px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  animation: fadeDown 0.7s ease-out 0.1s both;
+}
+.hero h1 .gradient {
+  background: linear-gradient(90deg, var(--teal-light), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero .lead {
+  font-size: 17px; line-height: 1.7; color: var(--muted);
+  max-width: 520px;
+  margin-bottom: 36px;
+  animation: fadeDown 0.7s ease-out 0.2s both;
+}
+.hero-actions {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  animation: fadeDown 0.7s ease-out 0.3s both;
+}
+.btn-hero {
+  padding: 14px 32px; border-radius: 14px; font-size: 16px; font-weight: 700;
+  border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+.btn-hero.primary {
+  background: linear-gradient(135deg, var(--teal), #008891);
+  color: var(--white);
+  box-shadow: 0 8px 28px rgba(0,173,181,0.35);
+}
+.btn-hero.primary:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0,173,181,0.45); }
+.btn-hero.outline {
+  background: rgba(255,255,255,0.05);
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.btn-hero.outline:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
 
-  #btn { width:100%; margin-top:22px; padding:14px; border:0; border-radius:14px; font:inherit; font-size:16px; font-weight:700; color:#fff; cursor:pointer;
-         background:linear-gradient(90deg,#00B4BC,#008C95); box-shadow:0 8px 20px rgba(0,173,181,.35); }
-  #btn:disabled { opacity:.6; cursor:wait; }
-  #err { display:none; color:#DC2626; font-size:13px; text-align:center; margin-top:10px; }
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-  .divider { display:flex; align-items:center; gap:12px; margin:16px 0 12px; font-size:12px; color:var(--soft); }
-  .divider::before, .divider::after { content:""; flex:1; height:1px; background:var(--line); }
-  .demo { display:flex; flex-wrap:wrap; gap:6px 10px; padding:12px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; }
-  .chip { border:0; background:transparent; font:inherit; font-size:12.5px; font-weight:700; color:#15803D; cursor:pointer; padding:4px 6px; border-radius:6px; }
-  .chip:hover { background:#DCFCE7; }
-  .reg { text-align:center; font-size:13.5px; color:var(--muted); margin-top:18px; }
-  .reg a { color:var(--teal); font-weight:700; text-decoration:none; }
-  .reg a:hover { text-decoration:underline; }
+/* Hero visual (floating dashboard mockup) */
+.hero-visual {
+  position: relative;
+  display: flex; justify-content: center; align-items: center;
+  animation: fadeDown 0.8s ease-out 0.4s both;
+}
+.dashboard-preview {
+  width: 100%; max-width: 540px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 24px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.3);
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.dp-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.dp-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dp-dot.r { background: #FF5F56; } .dp-dot.y { background: #FFBD2E; } .dp-dot.g { background: #27C93F; }
+.dp-title { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
 
-  @media (max-width:1200px) { .page { grid-template-columns:1fr; padding:32px 24px; } .features { grid-template-columns:repeat(2,1fr); } .card { max-width:480px; width:100%; margin:0 auto; } }
-  @media (max-width:520px) { h1 { font-size:34px; } .card { padding:26px 20px; } .tab { font-size:10.5px; } }
+.dp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.dp-stat {
+  background: rgba(0,173,181,0.08); border: 1px solid rgba(0,173,181,0.15);
+  border-radius: 12px; padding: 14px 12px; text-align: center;
+}
+.dp-stat .num { font-size: 24px; font-weight: 800; color: var(--cyan); }
+.dp-stat .lab { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+.dp-row { display: flex; gap: 12px; margin-bottom: 10px; }
+.dp-block {
+  flex: 1; height: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, rgba(0,173,181,0.3), rgba(0,245,228,0.15));
+}
+.dp-block:nth-child(2) { flex: 0.6; background: rgba(255,255,255,0.05); }
+.dp-chain {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px; background: rgba(0,230,118,0.06);
+  border: 1px solid rgba(0,230,118,0.15);
+  border-radius: 10px; margin-top: 12px;
+  font-size: 11px; color: var(--mint); font-weight: 700;
+}
+.dp-chain .hash { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-left: auto; }
+
+/* ============================================================
+   TRUST BAR
+   ============================================================ */
+.trust-bar {
+  padding: 48px 0;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.trust-inner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 48px; flex-wrap: wrap;
+  opacity: 0.5;
+}
+.trust-item {
+  font-size: 14px; font-weight: 700; color: var(--muted);
+  display: flex; align-items: center; gap: 8px;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================================
+   FEATURES
+   ============================================================ */
+.features { padding: 100px 0; }
+.section-label {
+  font-size: 12px; font-weight: 800; color: var(--teal);
+  text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 12px; text-align: center;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 42px); font-weight: 800;
+  text-align: center; margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.section-sub {
+  text-align: center; color: var(--muted);
+  font-size: 16px; max-width: 560px; margin: 0 auto 60px;
+  line-height: 1.6;
+}
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.feature-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  padding: 32px 28px;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--teal), var(--cyan));
+  opacity: 0; transition: opacity 0.3s;
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,173,181,0.2);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: grid; place-items: center;
+  margin-bottom: 20px; font-size: 28px;
+}
+.feature-icon.teal { background: rgba(0,173,181,0.12); }
+.feature-icon.cyan { background: rgba(0,245,228,0.1); }
+.feature-icon.amber { background: rgba(255,179,0,0.1); }
+.feature-icon.mint { background: rgba(0,230,118,0.1); }
+.feature-icon.coral { background: rgba(255,82,82,0.1); }
+.feature-icon.purple { background: rgba(139,92,246,0.1); }
+.feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.feature-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+/* ============================================================
+   ROLES / DASHBOARD SHOWCASE
+   ============================================================ */
+.roles { padding: 100px 0; }
+.roles-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+.role-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px;
+  padding: 28px 20px;
+  text-align: center;
+  transition: transform 0.3s, border-color 0.3s, background 0.3s;
+  cursor: pointer;
+}
+.role-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,173,181,0.3);
+  background: rgba(0,173,181,0.05);
+}
+.role-emoji { font-size: 40px; margin-bottom: 14px; display: block; }
+.role-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.role-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* ============================================================
+   TECH STACK
+   ============================================================ */
+.tech { padding: 100px 0; }
+.tech-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.tech-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.tech-card:hover { transform: translateY(-4px); }
+.tech-emoji { font-size: 36px; margin-bottom: 12px; display: block; }
+.tech-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.tech-card p { font-size: 12px; color: var(--muted); }
+
+/* ============================================================
+   BLOCKCHAIN SECTION
+   ============================================================ */
+.blockchain { padding: 100px 0; }
+.chain-visual {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin: 48px 0;
+  flex-wrap: wrap;
+}
+.block {
+  background: rgba(0,173,181,0.08);
+  border: 1px solid rgba(0,173,181,0.2);
+  border-radius: 16px;
+  padding: 24px 20px;
+  min-width: 180px;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.block:hover { transform: scale(1.05); }
+.block .blk-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--teal); font-weight: 800; }
+.block .blk-hash { font-family: monospace; font-size: 11px; color: var(--muted); margin-top: 8px; word-break: break-all; }
+.block .blk-data { font-size: 13px; font-weight: 600; margin-top: 6px; color: var(--soft); }
+.chain-arrow {
+  font-size: 24px; color: var(--teal); padding: 0 8px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   STATS SECTION
+   ============================================================ */
+.stats-section { padding: 80px 0; }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.stat-block {
+  text-align: center;
+  padding: 32px 20px;
+  background: rgba(0,173,181,0.04);
+  border: 1px solid rgba(0,173,181,0.1);
+  border-radius: 16px;
+}
+.stat-num {
+  font-size: 42px; font-weight: 900;
+  background: linear-gradient(90deg, var(--teal-light), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 13px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+
+/* ============================================================
+   CTA
+   ============================================================ */
+.cta-section {
+  padding: 100px 0;
+}
+.cta-box {
+  background: linear-gradient(135deg, var(--bg3), var(--bg2));
+  border: 1px solid rgba(0,173,181,0.15);
+  border-radius: 24px;
+  padding: 64px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-box::before {
+  content: '';
+  position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,173,181,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-box h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800; margin-bottom: 16px;
+  position: relative;
+}
+.cta-box p { color: var(--muted); font-size: 16px; max-width: 500px; margin: 0 auto 32px; position: relative; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  padding: 48px 0 32px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+.footer-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+.footer-logo span { color: var(--teal); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 13px; color: var(--muted); transition: color 0.2s; }
+.footer-links a:hover { color: var(--white); }
+.footer-copy { font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; margin-top: 32px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero .lead { margin-left: auto; margin-right: auto; }
+  .hero-actions { justify-content: center; }
+  .hero-visual { margin-top: 32px; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .roles-grid { grid-template-columns: repeat(3, 1fr); }
+  .tech-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(5,13,26,0.95); backdrop-filter: blur(20px);
+    padding: 20px 24px; gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .hamburger { display: block; }
+  .features-grid, .tech-grid { grid-template-columns: 1fr; }
+  .roles-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .chain-visual { flex-direction: column; }
+  .chain-arrow { transform: rotate(90deg); }
+  .cta-box { padding: 40px 24px; }
+}
+@media (max-width: 480px) {
+  .roles-grid { grid-template-columns: 1fr; }
+  .dp-stats { grid-template-columns: 1fr; }
+}
+
+/* ---- Scroll animations ---- */
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
-<div class="page">
 
-  <!-- LEFT -->
-  <section class="brand">
-    <div class="logo"><span>⛓️</span><span>SecureMedChain</span></div>
-    <div class="hero-ic">🏥</div>
-    <h1>Your Health,<br>Your Control.</h1>
-    <p class="lead">Blockchain-secured medical records. Patient-controlled access. Tamper-evident by design.</p>
-    <p class="built">Built with Spring Boot 3 · SHA-256 Chain · IPFS Storage</p>
+<div class="mesh-bg"></div>
 
-    <div class="features">
-      <div class="feat"><div class="ic">📋</div><div><b>Medical Records</b><span>Secure &amp; Immutable</span></div></div>
-      <div class="feat"><div class="ic">📅</div><div><b>Appointments</b><span>Book in seconds</span></div></div>
-      <div class="feat"><div class="ic">🔒</div><div><b>Blockchain</b><span>SHA-256 Verified</span></div></div>
-      <div class="feat"><div class="ic">🩺</div><div><b>Prescriptions</b><span>JPG, PDF, PNG</span></div></div>
-    </div>
-
-    <div class="stats">
-      <div><b>4+</b><span>Hospitals</span></div>
-      <div><b>SHA-256</b><span>Encryption</span></div>
-      <div><b>IPFS</b><span>Storage</span></div>
-    </div>
-  </section>
-
-  <!-- RIGHT -->
-  <section class="card">
-    <div class="card-ic" id="ic">🔒</div>
-    <h2>Welcome Back</h2>
-    <p class="sub" id="sub">Sign in to your MedChain account</p>
-
-    <div class="tabs" id="tabs" role="tablist"></div>
-
-    <form id="form" novalidate>
-      <label for="u">Username</label>
-      <input type="text" id="u" placeholder="Enter your username" autocomplete="username">
-      <label for="p">Password</label>
-      <div class="pw">
-        <input type="password" id="p" placeholder="Enter your password" autocomplete="current-password">
-        <button type="button" class="eye" id="eye" aria-label="Show password">👁️</button>
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
       </div>
-      <button type="submit" id="btn">Sign In →</button>
-      <p id="err" role="alert"></p>
-    </form>
-
-    <div id="demoWrap">
-      <div class="divider">Quick Access</div>
-      <div class="demo" id="demo"></div>
+      <span>SecureMedChain</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#features">Features</a>
+      <a href="#roles">Dashboards</a>
+      <a href="#blockchain">Blockchain</a>
+      <a href="#tech">Tech Stack</a>
+      <a href="https://github.com/OmkarDhekane108/Decentralized-Medical-Records-Management" target="_blank">GitHub</a>
+      <a href="login.html" class="nav-cta">Login →</a>
     </div>
+    <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+  </div>
+</nav>
 
-    <p class="reg">Don't have an account? <a href="register.html">Register here</a></p>
-  </section>
-</div>
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Blockchain-Secured • Open Source
+        </div>
+        <h1>Your Health Data,<br><span class="gradient">Your Control.</span></h1>
+        <p class="lead">
+          A decentralized medical records management system built with 
+          Spring Boot & SHA-256 blockchain. Patient-controlled access, 
+          tamper-evident records, and IPFS-powered storage.
+        </p>
+        <div class="hero-actions">
+          <a href="login.html" class="btn-hero primary">Launch App →</a>
+          <a href="https://github.com/OmkarDhekane108/Decentralized-Medical-Records-Management" target="_blank" class="btn-hero outline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            View Source
+          </a>
+        </div>
+      </div>
 
-<script src="api-client.js"></script>
-<script src="user-store.js"></script>
+      <!-- Dashboard Preview -->
+      <div class="hero-visual">
+        <div class="dashboard-preview">
+          <div class="dp-header">
+            <div class="dp-dot r"></div>
+            <div class="dp-dot y"></div>
+            <div class="dp-dot g"></div>
+            <span class="dp-title">Patient Portal — MedChain</span>
+          </div>
+          <div class="dp-stats">
+            <div class="dp-stat"><div class="num">12</div><div class="lab">Records</div></div>
+            <div class="dp-stat"><div class="num">3</div><div class="lab">Doctors</div></div>
+            <div class="dp-stat"><div class="num">SHA</div><div class="lab">Verified</div></div>
+          </div>
+          <div class="dp-row"><div class="dp-block"></div><div class="dp-block"></div></div>
+          <div class="dp-row"><div class="dp-block" style="flex:0.8"></div><div class="dp-block" style="flex:1.2"></div></div>
+          <div class="dp-row"><div class="dp-block" style="flex:1.4"></div><div class="dp-block" style="flex:0.4"></div></div>
+          <div class="dp-chain">
+            🔗 Block #42 Verified
+            <span class="hash">a7f3...9b2e</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TRUST BAR
+     ============================================================ -->
+<section class="trust-bar">
+  <div class="trust-inner container">
+    <div class="trust-item">🔒 End-to-End Encrypted</div>
+    <div class="trust-item">⛓️ SHA-256 Blockchain</div>
+    <div class="trust-item">📁 IPFS Distributed Storage</div>
+    <div class="trust-item">🏥 Multi-Hospital Network</div>
+    <div class="trust-item">🔑 Patient-Controlled Access</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FEATURES
+     ============================================================ -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-label reveal">Core Features</div>
+    <h2 class="section-title reveal">Everything You Need for<br>Secure Health Records</h2>
+    <p class="section-sub reveal">Built from the ground up with security, privacy, and decentralization at its core.</p>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon teal">📋</div>
+        <h3>Immutable Medical Records</h3>
+        <p>Every medical record is hashed with SHA-256 and stored on our blockchain. Once written, records cannot be altered or deleted.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon cyan">🔗</div>
+        <h3>Blockchain Verification</h3>
+        <p>Full blockchain visualizer with real-time chain integrity checks. Verify any record's authenticity with one click.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon amber">📅</div>
+        <h3>Smart Appointments</h3>
+        <p>Book appointments with doctors across hospitals. Slot-based scheduling with real-time availability and OTP verification.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon mint">🩺</div>
+        <h3>E-Prescriptions</h3>
+        <p>Doctors create digital prescriptions attached to blockchain records. Support for JPG, PNG, and PDF prescription uploads.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon coral">🆘</div>
+        <h3>Emergency QR Profile</h3>
+        <p>Generate a QR code with your critical health data — blood type, allergies, emergency contacts — scannable by any hospital.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon purple">🛡️</div>
+        <h3>Cryptographic Consent</h3>
+        <p>Fine-grained access control. Grant or revoke doctor/hospital access to your records with cryptographic signatures.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ROLES / DASHBOARDS
+     ============================================================ -->
+<section class="roles" id="roles">
+  <div class="container">
+    <div class="section-label reveal">Role-Based Dashboards</div>
+    <h2 class="section-title reveal">5 Specialized Portals</h2>
+    <p class="section-sub reveal">Each user role gets a purpose-built dashboard with the exact tools they need.</p>
+
+    <div class="roles-grid">
+      <div class="role-card reveal" onclick="window.location.href='login.html'">
+        <span class="role-emoji">🧑‍⚕️</span>
+        <h3>Patient</h3>
+        <p>Medical vault, prescriptions, emergency QR, appointments & consent management</p>
+      </div>
+      <div class="role-card reveal" onclick="window.location.href='login.html'">
+        <span class="role-emoji">👨‍⚕️</span>
+        <h3>Doctor</h3>
+        <p>Clinical records, e-prescriptions, patient queue & appointment management</p>
+      </div>
+      <div class="role-card reveal" onclick="window.location.href='login.html'">
+        <span class="role-emoji">🏥</span>
+        <h3>Hospital</h3>
+        <p>Check-in system, emergency bed grid, billing & live patient tracking</p>
+      </div>
+      <div class="role-card reveal" onclick="window.location.href='login.html'">
+        <span class="role-emoji">💊</span>
+        <h3>Pharmacy</h3>
+        <p>E-prescription fulfillment, drug inventory & verification system</p>
+      </div>
+      <div class="role-card reveal" onclick="window.location.href='login.html'">
+        <span class="role-emoji">🛡️</span>
+        <h3>Admin</h3>
+        <p>Ledger verification, security audit, compliance monitoring & user management</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BLOCKCHAIN VISUALIZATION
+     ============================================================ -->
+<section class="blockchain" id="blockchain">
+  <div class="container">
+    <div class="section-label reveal">How It Works</div>
+    <h2 class="section-title reveal">SHA-256 Blockchain Architecture</h2>
+    <p class="section-sub reveal">Every medical record is cryptographically linked in an immutable chain.</p>
+
+    <div class="chain-visual reveal">
+      <div class="block">
+        <div class="blk-label">Genesis Block</div>
+        <div class="blk-data">🔐 System Init</div>
+        <div class="blk-hash">0000...0000</div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="block">
+        <div class="blk-label">Block #1</div>
+        <div class="blk-data">📋 Patient Record</div>
+        <div class="blk-hash">a7f3...4e2b</div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="block">
+        <div class="blk-label">Block #2</div>
+        <div class="blk-data">🩺 Prescription</div>
+        <div class="blk-hash">b8d1...9c5f</div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="block">
+        <div class="blk-label">Block #3</div>
+        <div class="blk-data">📅 Appointment</div>
+        <div class="blk-hash">c2e7...1a8d</div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="block" style="border-color: rgba(0,230,118,0.3); background: rgba(0,230,118,0.05);">
+        <div class="blk-label" style="color: var(--mint);">Latest Block</div>
+        <div class="blk-data">✅ Verified</div>
+        <div class="blk-hash">d9f4...7b3e</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TECH STACK
+     ============================================================ -->
+<section class="tech" id="tech">
+  <div class="container">
+    <div class="section-label reveal">Technology</div>
+    <h2 class="section-title reveal">Built With Modern Stack</h2>
+    <p class="section-sub reveal">Enterprise-grade technologies ensuring security, performance, and scalability.</p>
+
+    <div class="tech-grid">
+      <div class="tech-card reveal">
+        <span class="tech-emoji">☕</span>
+        <h4>Spring Boot 3</h4>
+        <p>Backend REST API</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">⛓️</span>
+        <h4>SHA-256 Chain</h4>
+        <p>Blockchain Engine</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">📁</span>
+        <h4>IPFS</h4>
+        <p>Distributed File Storage</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">🗄️</span>
+        <h4>JPA / Hibernate</h4>
+        <p>ORM & Database</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">🌐</span>
+        <h4>REST API</h4>
+        <p>Frontend Communication</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">📧</span>
+        <h4>SMTP + SMS</h4>
+        <p>OTP Verification</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">🎨</span>
+        <h4>Glassmorphism UI</h4>
+        <p>Modern Dashboard Design</p>
+      </div>
+      <div class="tech-card reveal">
+        <span class="tech-emoji">🗺️</span>
+        <h4>Leaflet Maps</h4>
+        <p>Hospital Locator</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     STATS
+     ============================================================ -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-block reveal"><div class="stat-num">5</div><div class="stat-label">User Dashboards</div></div>
+      <div class="stat-block reveal"><div class="stat-num">SHA-256</div><div class="stat-label">Encryption Standard</div></div>
+      <div class="stat-block reveal"><div class="stat-num">100%</div><div class="stat-label">Open Source</div></div>
+      <div class="stat-block reveal"><div class="stat-num">∞</div><div class="stat-label">Tamper-Proof Records</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CTA
+     ============================================================ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box reveal">
+      <h2>Ready to Take Control of<br>Your Health Records?</h2>
+      <p>Start using SecureMedChain today. Create your secure profile, manage your records, and control who sees your data.</p>
+      <div class="hero-actions" style="justify-content:center">
+        <a href="login.html" class="btn-hero primary">Get Started Free →</a>
+        <a href="https://github.com/OmkarDhekane108/Decentralized-Medical-Records-Management" target="_blank" class="btn-hero outline">
+          ⭐ Star on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        ⛓️ <span>SecureMedChain</span>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#roles">Dashboards</a>
+        <a href="#blockchain">Blockchain</a>
+        <a href="https://github.com/OmkarDhekane108/Decentralized-Medical-Records-Management" target="_blank">GitHub</a>
+      </div>
+    </div>
+    <p class="footer-copy">
+      © 2024 SecureMedChain — Decentralized Medical Records Management<br>
+      Built by <strong>Omkar Dhekane</strong> • Open Source under MIT License
+    </p>
+  </div>
+</footer>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
 <script>
-  /* Set DEMO_MODE = false for production: hides Quick Access and disables the offline demo fallback. */
-  const DEMO_MODE = true;
-
-  const ROLES = {
-    PATIENT:  { e:"🧑‍⚕️", tab:"Patient",  sub:"Access your medical vault & appointments",             dash:"patient-dashboard.html",  demo:["patient1","patient123","John Carter"] },
-    DOCTOR:   { e:"👨‍⚕️", tab:"Doctor",   sub:"Clinical records, E-prescriptions & queue",           dash:"doctor-dashboard.html",   demo:["doctor1","doctor123","Dr. Sarah Chen"] },
-    HOSPITAL: { e:"🏥",   tab:"Hospital", sub:"Check-in, live emergency bed grid & billing",          dash:"hospital-dashboard.html", demo:["hosp001","hospital123","City Multispecialty Hospital"] },
-    PHARMACY: { e:"💊",   tab:"Pharmacy", sub:"E-prescription fulfillment & drug inventory",          dash:"pharmacy-dashboard.html", demo:["pharmacy1","pharmacy123","Chief Pharmacist"] },
-    ADMIN:    { e:"🛡️",   tab:"Admin",    sub:"Ledger verification, security audit & compliance",     dash:"admin-dashboard.html",    demo:["admin1","admin123","System Admin"] }
-  };
-  const DEFAULT_SUB = "Sign in to your MedChain account";
-  let role = "PATIENT";
-  const $ = id => document.getElementById(id);
-
-  // Build tabs + all 5 Quick Access logins from one list
-  Object.entries(ROLES).forEach(([k, r]) => {
-    const t = document.createElement("button");
-    t.type = "button"; t.className = "tab" + (k === role ? " active" : ""); t.dataset.role = k;
-    t.innerHTML = `<span class="e">${r.e}</span>${r.tab}`;
-    t.onclick = () => setRole(k);
-    $("tabs").appendChild(t);
-
-    if (DEMO_MODE) {
-      const c = document.createElement("button");
-      c.type = "button"; c.className = "chip";
-      c.textContent = `${r.e} ${r.demo[0]} / ${r.demo[1]}`;
-      c.onclick = () => { setRole(k); $("u").value = r.demo[0]; $("p").value = r.demo[1]; };
-      $("demo").appendChild(c);
-    }
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
   });
-  if (!DEMO_MODE) $("demoWrap").remove();
 
-  function setRole(k) {
-    role = k;
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.role === k));
-    $("sub").textContent = ROLES[k].sub;
+  // Scroll reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Animated counter for stats
+  function animateCounter(el, target, suffix = '') {
+    let current = 0;
+    const increment = target / 40;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = Math.floor(current) + suffix;
+    }, 30);
   }
 
-  $("eye").onclick = () => {
-    const show = $("p").type === "password";
-    $("p").type = show ? "text" : "password";
-    $("eye").textContent = show ? "🙈" : "👁️";
-    $("eye").setAttribute("aria-label", show ? "Hide password" : "Show password");
-  };
-
-  // Offline fallbacks: exact credentials only
-  function demoLogin(u, p, r) {
-    const d = ROLES[r].demo;
-    return (DEMO_MODE && u.toLowerCase() === d[0] && p === d[1])
-      ? { token: "DEMO_TOKEN_" + Date.now(), username: d[0], role: r, fullName: d[2] } : null;
-  }
-  function storeLogin(u, p, r) {
-    if (typeof UserStore === "undefined") return null;
-    const f = UserStore.getAllUsers().find(x => (x.username || "").toLowerCase() === u.toLowerCase() && (x.role || "").toUpperCase() === r);
-    return (f && f.password && f.password === p)
-      ? { token: "STORE_TOKEN_" + Date.now(), username: f.username, role: f.role, fullName: f.fullName || f.username } : null;
-  }
-
-  $("form").addEventListener("submit", async e => {
-    e.preventDefault();
-    const u = $("u").value.trim(), p = $("p").value, btn = $("btn"), err = $("err");
-    err.style.display = "none";
-    if (!u || !p) { err.textContent = "Enter your username and password."; err.style.display = "block"; return; }
-    btn.disabled = true; btn.textContent = "Signing in…";
-    try {
-      let res;
-      try { res = await apiLogin(u, p, role); }                         // real backend first
-      catch (be) { res = demoLogin(u, p, role) || storeLogin(u, p, role); if (!res) throw be; }
-
-      const r = String(res.role || role).toUpperCase();
-      localStorage.setItem("mc_token", res.token);
-      localStorage.setItem("mc_username", res.username);
-      localStorage.setItem("mc_role", r);
-      localStorage.setItem("mc_fullName", res.fullName || res.username);
-      if (r === "HOSPITAL") localStorage.setItem("mc_hospital_id", "H001");
-      window.location.href = (ROLES[r] || ROLES.PATIENT).dash;
-    } catch (ex) {
-      err.textContent = (ex && ex.message) || "Login failed. Check your username, password and selected role.";
-      err.style.display = "block";
-      btn.disabled = false; btn.textContent = "Sign In →";
-    }
+  // Close mobile menu on link click
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('navLinks').classList.remove('open');
+    });
   });
 </script>
+
 </body>
 </html>
