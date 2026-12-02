@@ -1,5 +1,6 @@
-// Point this at your Spring Boot backend.
-const API_ORIGIN = "http://localhost:8081";
+// Auto-detect local vs production (GitHub Pages -> Render backend)
+const IS_LOCAL = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+const API_ORIGIN = window.MEDCHAIN_API_ORIGIN || (IS_LOCAL ? "http://localhost:8081" : "https://securemedchain-backend.onrender.com");
 const API_BASE = API_ORIGIN + "/api/auth";
 
 function getToken() { return localStorage.getItem("mc_token"); }
@@ -32,7 +33,7 @@ async function apiRequest(path, { method = "GET", body, auth = true } = {}) {
   if (res.status === 401) {
     localStorage.removeItem("mc_token");
     localStorage.removeItem("mc_role");
-    window.location.replace("index.html");
+    window.location.replace("login.html");
     throw new Error("Unauthorized");
   }
 
@@ -120,7 +121,7 @@ async function apiLogout() {
   localStorage.removeItem("mc_role");
   localStorage.removeItem("mc_username");
   localStorage.removeItem("mc_fullName");
-  window.location.replace("index.html");
+  window.location.replace("login.html");
 }/* DEMO_OTP_PATCH */
 (function () {
   function showDemo(data, inputId) {

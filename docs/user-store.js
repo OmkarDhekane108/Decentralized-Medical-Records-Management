@@ -5,16 +5,18 @@
    ========================================================================== */
 
 const MEDCHAIN_USERS_KEY = "medchain_all_users_v2";
+const MEDCHAIN_REMOVED_USERS_KEY = "medchain_removed_users_v2";
 const MEDCHAIN_SHARED_RECORDS_KEY = "medchain_shared_records_v2";
 
 const DEFAULT_USERS = [
-  { fullName: "John Carter", username: "patient1", role: "PATIENT", mobile: "+91 98765 43210", email: "john@medchain.io", weight: 72, active: true, feePaid: true, feeAmount: 150, txnId: "TXN-MED-150-1001", registeredAt: "2026-09-28" },
-  { fullName: "Maira Khan", username: "patient2", role: "PATIENT", mobile: "+91 98765 43211", email: "maira@medchain.io", weight: 58, active: true, feePaid: true, feeAmount: 150, txnId: "TXN-MED-150-1002", registeredAt: "2026-09-29" },
-  { fullName: "Dr. Sarah Chen", username: "doctor1", role: "DOCTOR", specialization: "General Medicine", mobile: "+91 98765 43212", email: "dr.chen@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
-  { fullName: "Dr. Rajesh Deshmukh", username: "doctor2", role: "DOCTOR", specialization: "Cardiology", mobile: "+91 98765 43213", email: "dr.deshmukh@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
-  { fullName: "City Multispecialty Hospital", username: "hosp001", role: "HOSPITAL", specialization: "Cardiology & Surgery", mobile: "+91 98765 43214", email: "cityhosp@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
-  { fullName: "Central Hospital Pharmacy", username: "pharmacy1", role: "PHARMACY", mobile: "+91 98765 43215", email: "pharmacy@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
-  { fullName: "Alex Morgan", username: "admin1", role: "ADMIN", mobile: "+91 98765 43216", email: "admin@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" }
+  { fullName: "John Carter", username: "patient1", password: "patient123", role: "PATIENT", mobile: "+91 98765 43210", email: "john@medchain.io", weight: 72, active: true, feePaid: true, feeAmount: 150, txnId: "TXN-MED-150-1001", registeredAt: "2026-09-28" },
+  { fullName: "Maira Khan", username: "patient2", password: "patient123", role: "PATIENT", mobile: "+91 98765 43211", email: "maira@medchain.io", weight: 58, active: true, feePaid: true, feeAmount: 150, txnId: "TXN-MED-150-1002", registeredAt: "2026-09-29" },
+  { fullName: "Dr. Sarah Chen", username: "doctor1", password: "doctor123", role: "DOCTOR", specialization: "General Medicine", mobile: "+91 98765 43212", email: "dr.chen@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
+  { fullName: "Dr. Rajesh Deshmukh", username: "doctor2", password: "doctor123", role: "DOCTOR", specialization: "Cardiology", mobile: "+91 98765 43213", email: "dr.deshmukh@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
+  { fullName: "City Multispecialty Hospital", username: "hosp001", password: "hospital123", role: "HOSPITAL", specialization: "Cardiology & Surgery", mobile: "+91 98765 43214", email: "cityhosp@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
+  { fullName: "Central Hospital Pharmacy", username: "pharmacy1", password: "pharmacy123", role: "PHARMACY", mobile: "+91 98765 43215", email: "pharmacy@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
+  { fullName: "Alex Morgan", username: "admin1", password: "admin123", role: "ADMIN", mobile: "+91 98765 43216", email: "admin@medchain.io", active: true, feePaid: true, registeredAt: "2026-09-28" },
+  { fullName: "Omkar Dhekane (Super Admin)", username: "omkar", password: "omkar123", role: "ADMIN", mobile: "8766988123", email: "dhekaneomkar912@gmail.com", active: true, feePaid: true, registeredAt: "2026-09-28" }
 ];
 
 const DEFAULT_RECORDS = [
@@ -66,18 +68,29 @@ const DEFAULT_RECORDS = [
 ];
 
 const UserStore = {
+  getRemovedUsernames() {
+    try { return JSON.parse(localStorage.getItem(MEDCHAIN_REMOVED_USERS_KEY) || "[]"); }
+    catch (e) { return []; }
+  },
+
   getAllUsers() {
     try {
+      const removed = this.getRemovedUsernames();
       const stored = localStorage.getItem(MEDCHAIN_USERS_KEY);
       if (!stored) {
-        localStorage.setItem(MEDCHAIN_USERS_KEY, JSON.stringify(DEFAULT_USERS));
-        return DEFAULT_USERS;
+        const initial = DEFAULT_USERS.filter(u => !removed.includes(u.username));
+        localStorage.setItem(MEDCHAIN_USERS_KEY, JSON.stringify(initial));
+        return initial;
       }
-      const list = JSON.parse(stored);
-      // Ensure defaults exist
+      const list = JSON.parse(stored).filter(u => !removed.includes(u.username));
+      // Ensure defaults exist and backfill missing passwords
       DEFAULT_USERS.forEach(def => {
-        if (!list.find(u => u.username === def.username)) {
+        if (removed.includes(def.username)) return;
+        const found = list.find(u => u.username === def.username);
+        if (!found) {
           list.push(def);
+        } else if (!found.password && def.password) {
+          found.password = def.password;
         }
       });
       return list;
@@ -87,6 +100,8 @@ const UserStore = {
   },
 
   addUser(user) {
+    const removed = this.getRemovedUsernames().filter(u => u !== user.username);
+    localStorage.setItem(MEDCHAIN_REMOVED_USERS_KEY, JSON.stringify(removed));
     const list = this.getAllUsers();
     const existingIdx = list.findIndex(u => u.username === user.username);
     if (existingIdx >= 0) {
@@ -96,6 +111,36 @@ const UserStore = {
     }
     localStorage.setItem(MEDCHAIN_USERS_KEY, JSON.stringify(list));
     return user;
+  },
+
+  verifyUser(username, generatedPassword) {
+    const list = this.getAllUsers();
+    let updated = null;
+    const next = list.map(u => {
+      if (u.username === username) {
+        updated = {
+          ...u,
+          active: true,
+          pendingApproval: false,
+          password: generatedPassword || u.password || ("Med@" + Math.floor(1000 + Math.random() * 9000)),
+          verifiedAt: new Date().toISOString().slice(0, 10)
+        };
+        return updated;
+      }
+      return u;
+    });
+    localStorage.setItem(MEDCHAIN_USERS_KEY, JSON.stringify(next));
+    return updated;
+  },
+
+  removeUser(username) {
+    const removed = this.getRemovedUsernames();
+    if (!removed.includes(username)) {
+      removed.push(username);
+      localStorage.setItem(MEDCHAIN_REMOVED_USERS_KEY, JSON.stringify(removed));
+    }
+    const list = this.getAllUsers().filter(u => u.username !== username);
+    localStorage.setItem(MEDCHAIN_USERS_KEY, JSON.stringify(list));
   },
 
   getPatients() {

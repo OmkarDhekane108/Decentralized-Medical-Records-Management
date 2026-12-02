@@ -479,3 +479,162 @@ tr:hover td { background: #F8FAFC; }
   .card { padding: 18px 16px; overflow-x: auto; }
   .emergency-card { flex-direction: column; text-align: center; }
 }
+
+/* ---------- Blockchain Visualizer (Horizontal Interactive Nodes) ---------- */
+.chain-visualizer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 12px 4px 16px;
+}
+.block-node {
+  min-width: 225px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #0B192C 0%, #162B45 100%);
+  color: #E2E8F0;
+  border: 1px solid rgba(0, 173, 181, 0.35);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(11, 25, 44, 0.16);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.block-node:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan);
+  box-shadow: 0 14px 28px rgba(0, 173, 181, 0.25);
+}
+.block-node.tampered {
+  background: linear-gradient(145deg, #3B0D12 0%, #5B161E 100%);
+  border-color: var(--coral);
+}
+.block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.block-index {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--cyan);
+}
+.block-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(0, 230, 118, 0.16);
+  color: var(--mint);
+}
+.block-node.tampered .block-badge {
+  background: rgba(255, 82, 82, 0.2);
+  color: #FCA5A5;
+}
+.block-field { margin-top: 6px; }
+.block-field .lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94A3B8;
+}
+.block-field .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 1px;
+  word-break: break-all;
+}
+.chain-connector {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+/* ---------- Chain Audit Banner ---------- */
+.chain-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.chain-banner b { display: block; font-size: 14px; margin-bottom: 2px; }
+.chain-banner .icon-wrap {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.chain-banner.idle { background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; }
+.chain-banner.idle .icon-wrap { background: #E0F7FA; color: #008891; }
+.chain-banner.valid { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+.chain-banner.valid .icon-wrap { background: #D1FAE5; color: #059669; }
+.chain-banner.invalid { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+.chain-banner.invalid .icon-wrap { background: #FEE2E2; color: #DC2626; }
+
+/* ---------- Role Badges & Hash Chips ---------- */
+.role-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.role-badge.patient { background: #E0F2FE; color: #0369A1; }
+.role-badge.doctor { background: #CCFBF1; color: #0F766E; }
+.role-badge.hospital { background: #FEF3C7; color: #B45309; }
+.role-badge.pharmacy { background: #F3E8FF; color: #7E22CE; }
+.role-badge.admin { background: #E0E7FF; color: #3730A3; }
+
+.hash-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #F1F5F9;
+  color: #0F172A;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+}
+.hash-chip .dot { color: #059669; font-weight: 900; }
+
+.pwd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: #0F172A;
+}
+.btn-mini {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+.btn-mini:hover { background: #E2E8F0; }
+.btn-danger-outline {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid #FECACA;
+}
+.btn-danger-outline:hover {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+}

@@ -1,7 +1,9 @@
 package com.medvault.controller;
 import com.medvault.dto.AppointmentDtos.*;
 import com.medvault.entity.Appointment;
+import com.medvault.repository.AppUserRepository;
 import com.medvault.service.AppointmentService;
+import com.medvault.service.MailService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -9,8 +11,12 @@ import java.util.List;
 @RequestMapping("/api/appointments")
 public class AppointmentController {
     private final AppointmentService appointmentService;
-    public AppointmentController(AppointmentService appointmentService) {
+    private final AppUserRepository userRepository;
+    private final MailService mailService;
+    public AppointmentController(AppointmentService appointmentService, AppUserRepository userRepository, MailService mailService) {
         this.appointmentService = appointmentService;
+        this.userRepository = userRepository;
+        this.mailService = mailService;
     }
     @PostMapping("/book")
     public ResponseEntity<?> book(@RequestBody BookRequest req) {
@@ -22,6 +28,13 @@ public class AppointmentController {
         }
         try {
             Appointment appointment = appointmentService.book(req.patientUsername, req.slotId, req.reason);
+            userRepository.findByUsername(req.patientUsername).ifPresent(u ->
+                mailService.sendUpdateEmail(
+                    u.getEmail(),
+                    "SecureMedChain — Appointment Confirmed",
+                    "Hello " + u.getFullName() + ",\n\nYour appointment (#" + appointment.getId() + ") has been confirmed.\nReason: " + (req.reason != null ? req.reason : "Consultation") + "\n\n— SecureMedChain"
+                )
+            );
             return ResponseEntity.ok(appointment);
         } catch (RuntimeException e) {
             return ResponseEntity.status(400).body(new ErrorResponse(e.getMessage()));
@@ -34,7 +47,15 @@ public class AppointmentController {
     @PutMapping("/{id}/cancel")
     public ResponseEntity<?> cancel(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(appointmentService.cancel(id));
+            Appointment cancelled = appointmentService.cancel(id);
+            userRepository.findByUsername(cancelled.getPatientUsername()).ifPresent(u ->
+                mailService.sendUpdateEmail(
+                    u.getEmail(),
+                    "SecureMedChain — Appointment Cancelled",
+                    "Hello " + u.getFullName() + ",\n\nYour appointment (#" + cancelled.getId() + ") has been cancelled.\n\n— SecureMedChain"
+                )
+            );
+            return ResponseEntity.ok(cancelled);
         } catch (RuntimeException e) {
             return ResponseEntity.status(404).body(new ErrorResponse(e.getMessage()));
         }

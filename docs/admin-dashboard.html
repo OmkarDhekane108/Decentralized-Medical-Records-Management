@@ -16,7 +16,8 @@
       <div><div class="name">MedChain</div><div class="sub">Admin Console</div></div>
     </div>
 
-    <a class="nav-item active" onclick="goTo('auditCard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> Overview & Audit</a>
+    <a class="nav-item active" onclick="goTo('auditCard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> Overview &amp; Audit</a>
+    <a class="nav-item" onclick="goTo('pendingCard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Pending Approvals <span id="navPendingBadge" style="margin-left:auto;background:#F59E0B;color:#0B192C;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:800;display:none;">0</span></a>
     <a class="nav-item" onclick="goTo('visualizerCard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Visual Explorer</a>
     <a class="nav-item" onclick="goTo('userCard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> User Management</a>
     <a class="nav-item" onclick="goTo('recordsCard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg> All Records</a>
@@ -53,6 +54,11 @@
         <div class="delta neutral" id="statUsersBreak">—</div>
       </div>
       <div class="stat-card">
+        <div class="label">Pending Verifications</div>
+        <div class="value" id="statPending" style="color:var(--amber);">0</div>
+        <div class="delta neutral">Payment &amp; entry check</div>
+      </div>
+      <div class="stat-card">
         <div class="label">Blockchain Medical Records</div>
         <div class="value" id="statRecords">—</div>
         <div class="delta">⚡ Connected to Backend</div>
@@ -62,6 +68,39 @@
         <div class="value" id="statVerified" style="font-size:20px;">Not yet run</div>
         <div class="delta neutral">Click "Verify Chain Integrity" below</div>
       </div>
+    </div>
+
+    <!-- Interconnected Cross-Portal Hub -->
+    <div class="card" style="padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:13.5px;font-weight:800;color:var(--ink);">🔗 Interconnected 5-Portal Network Hub</div>
+        <div style="font-size:12px;color:var(--muted);">Real-time sync across Patient, Doctor, Hospital, Pharmacy &amp; Admin · Super Admin: <b>Omkar (8766988123 / dhekaneomkar912@gmail.com)</b></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="role-badge patient">🧑‍⚕️ Patient</span>
+        <span class="role-badge doctor">👨‍⚕️ Doctor</span>
+        <span class="role-badge hospital">🏥 Hospital</span>
+        <span class="role-badge pharmacy">💊 Pharmacy</span>
+        <span class="role-badge admin">🛡️ Admin (Hub)</span>
+      </div>
+    </div>
+
+    <!-- Pending Approvals & Payment Verification Card -->
+    <div class="card" id="pendingCard" style="border-left:4px solid var(--amber);">
+      <div class="card-head">
+        <div>
+          <h3>⏳ Pending Registration Approvals &amp; ₹150 Payment Verification</h3>
+          <div class="hint">Verify entry &amp; payment to auto-generate Login ID &amp; Password (dispatched via SMS &amp; Email to User &amp; Omkar)</div>
+        </div>
+        <span class="status-pill review" id="pendingCountPill">0 Pending</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Applicant</th><th>Role</th><th>Mobile &amp; Email</th><th>Payment / Entry Status</th><th>Approve &amp; Generate</th><th>Reject</th></tr></thead>
+          <tbody id="pendingBody"></tbody>
+        </table>
+      </div>
+      <div id="pendingEmpty" style="padding:14px 4px;color:var(--muted);font-size:13px;">✓ No pending registrations. All entries verified.</div>
     </div>
 
     <!-- Chain Audit Banner -->
@@ -115,11 +154,19 @@
 
     <!-- User Management Table -->
     <div class="card" id="userCard">
-      <div class="card-head"><div><h3>Registered System Users</h3><div class="hint">Patient, Doctor, Hospital, and Admin accounts</div></div></div>
-      <table>
-        <thead><tr><th>Full Name</th><th>Username</th><th>Account Role</th><th>Platform Fee</th><th>Status</th><th>Security Action</th></tr></thead>
-        <tbody id="userBody"></tbody>
-      </table>
+      <div class="card-head">
+        <div>
+          <h3>Registered System Users (All Credentials &amp; Access)</h3>
+          <div class="hint">Patient, Doctor, Hospital, Pharmacy &amp; Admin — Login ID, Password, Security Action &amp; Remove</div>
+        </div>
+        <button class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="toggleAllPasswords()" id="toggleAllPwdBtn">👁️ Show All Passwords</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Full Name</th><th>Login ID</th><th>Password</th><th>Account Role</th><th>Platform Fee</th><th>Status</th><th>Security Action</th><th>Delete / Remove</th></tr></thead>
+          <tbody id="userBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Live Security Audit & Real-Time Event Log -->
@@ -185,8 +232,8 @@
 
 <div class="modal-overlay" id="credsModal">
   <div class="modal" style="width:580px;">
-    <h3>Hospital Login Credentials</h3>
-    <div class="modal-sub">Shown only once. Copy and share securely — only a salted hash of each password is stored.</div>
+    <h3>Account Login Credentials</h3>
+    <div class="modal-sub">Generated Login ID &amp; Password — dispatched via SMS &amp; Email (User + Omkar Admin).</div>
     <div id="credsList"></div>
     <div class="modal-actions"><button class="btn btn-outline" onclick="document.getElementById('credsModal').classList.remove('open')">Close</button></div>
   </div>
@@ -267,9 +314,16 @@ async function render() {
     const map = new Map();
     storeUsers.forEach(u => map.set(u.username, u));
     if (Array.isArray(apiUsers)) {
+      const removed = UserStore.getRemovedUsernames();
       apiUsers.forEach(u => {
+        if (removed.includes(u.username)) return;
         const existing = map.get(u.username) || {};
-        map.set(u.username, { ...existing, ...u, fullName: u.fullName || existing.fullName || u.username });
+        map.set(u.username, {
+          ...existing,
+          ...u,
+          password: existing.password || u.password,
+          fullName: u.fullName || existing.fullName || u.username
+        });
       });
     }
     cachedUsers = Array.from(map.values());
@@ -280,15 +334,79 @@ async function render() {
   document.getElementById("statUsers").textContent = cachedUsers.length;
   const patients = cachedUsers.filter(u => (u.role || "").toLowerCase() === "patient").length;
   const doctors = cachedUsers.filter(u => (u.role || "").toLowerCase() === "doctor").length;
+  const hospitals = cachedUsers.filter(u => (u.role || "").toLowerCase() === "hospital").length;
+  const pharmacies = cachedUsers.filter(u => (u.role || "").toLowerCase() === "pharmacy").length;
   const admins = cachedUsers.filter(u => (u.role || "").toLowerCase() === "admin").length;
-  document.getElementById("statUsersBreak").textContent = `${patients} Patients · ${doctors} Doctors · ${admins} Admins`;
+  document.getElementById("statUsersBreak").textContent = `${patients}P · ${doctors}D · ${hospitals}H · ${pharmacies}Rx · ${admins}A`;
   document.getElementById("statRecords").textContent = cachedRecords.length;
 
+  renderPendingApprovals(cachedUsers);
   renderRecordsTable(cachedRecords);
   renderUserTable(cachedUsers);
   renderBlockchainVisualizer("blockchainVisualizerContainer", cachedRecords);
   renderHospitalTable();
   renderAuditLog();
+}
+
+let showAllPasswords = false;
+function toggleAllPasswords() {
+  showAllPasswords = !showAllPasswords;
+  document.getElementById("toggleAllPwdBtn").textContent = showAllPasswords ? "🙈 Hide Passwords" : "👁️ Show All Passwords";
+  renderUserTable(cachedUsers);
+}
+
+function toggleRowPwd(btn, encodedPwd) {
+  const span = btn.previousElementSibling;
+  if (span.dataset.shown === "1") {
+    span.textContent = "••••••••";
+    span.dataset.shown = "0";
+    btn.textContent = "👁️";
+  } else {
+    span.textContent = decodeURIComponent(encodedPwd);
+    span.dataset.shown = "1";
+    btn.textContent = "🙈";
+  }
+}
+
+function copyText(text, label) {
+  navigator.clipboard.writeText(text).then(() => showToast(label + " copied!"));
+}
+
+function renderPendingApprovals(users) {
+  const pending = users.filter(u => u.active === false || u.pendingApproval === true);
+  const body = document.getElementById("pendingBody");
+  const empty = document.getElementById("pendingEmpty");
+  const pill = document.getElementById("pendingCountPill");
+  const navBadge = document.getElementById("navPendingBadge");
+  const statPending = document.getElementById("statPending");
+
+  if (statPending) statPending.textContent = pending.length;
+  if (pill) pill.textContent = `${pending.length} Pending`;
+  if (navBadge) {
+    navBadge.textContent = pending.length;
+    navBadge.style.display = pending.length > 0 ? "inline-block" : "none";
+  }
+
+  body.innerHTML = "";
+  if (!pending.length) {
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+  pending.forEach(u => {
+    const tr = document.createElement("tr");
+    const feeHtml = u.feePaid
+      ? `<span class="status-pill normal">Fee Paid (₹150) ✓</span><div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(u.txnId || "TXN-VERIFIED")}</div>`
+      : `<span class="status-pill review">Staff / Verify Entry</span>`;
+    tr.innerHTML = `
+      <td><div class="name-cell"><div class="mini-avatar">${initialsOf(u.fullName)}</div><div><b>${esc(u.fullName)}</b><div style="font-size:11px;color:var(--muted);">ID: ${esc(u.username)}</div></div></div></td>
+      <td><span class="role-badge ${roleClass(u.role)}">${esc(u.role)}</span></td>
+      <td style="font-size:12px;"><div>📱 ${esc(u.mobile || "—")}</div><div style="color:var(--muted);">✉️ ${esc(u.email || "—")}</div></td>
+      <td>${feeHtml}</td>
+      <td><button class="btn btn-primary" style="padding:7px 12px;font-size:12px;" onclick="verifyAndApproveUser('${esc(u.username)}')">✓ Verify &amp; Generate Login</button></td>
+      <td><button class="btn btn-danger-outline" style="padding:7px 12px;font-size:12px;" onclick="deleteUserAccount('${esc(u.username)}')">🗑️ Reject</button></td>`;
+    body.appendChild(tr);
+  });
 }
 
 function renderRecordsTable(records) {
@@ -318,19 +436,120 @@ function renderUserTable(users) {
   users.forEach(u => {
     const tr = document.createElement("tr");
     const isPatient = (u.role || "").toUpperCase() === "PATIENT";
-    const feeBadge = isPatient 
-      ? `<span style="color:var(--mint);font-size:11.5px;font-weight:700;">Paid ₹150 ✓</span>` 
+    const isPending = u.active === false || u.pendingApproval === true;
+    const feeBadge = (u.feePaid || isPatient)
+      ? `<span style="color:#059669;font-size:11.5px;font-weight:700;">Paid ₹150 ✓</span>`
       : `<span style="color:var(--muted);font-size:11.5px;">Staff (Waived)</span>`;
 
+    const hasPlainPwd = Boolean(u.password);
+    const pwdCell = hasPlainPwd
+      ? `<div class="pwd-chip">
+           <span data-shown="${showAllPasswords ? "1" : "0"}">${showAllPasswords ? esc(u.password) : "••••••••"}</span>
+           <button type="button" class="btn-mini" title="Show/Hide" onclick="toggleRowPwd(this, '${encodeURIComponent(u.password)}')">${showAllPasswords ? "🙈" : "👁️"}</button>
+           <button type="button" class="btn-mini" title="Copy Password" onclick="copyText('${esc(u.password)}','Password')">📋</button>
+         </div>`
+      : `<span style="font-size:11.5px;color:var(--muted);">Encrypted</span> <button type="button" class="btn btn-ghost" style="padding:3px 7px;font-size:11px;margin-left:4px;" onclick="resetUserPassword('${esc(u.username)}')">🔑 Generate</button>`;
+
+    const securityBtn = isPending
+      ? `<button class="btn btn-primary" style="padding:5px 10px;font-size:11.5px;" onclick="verifyAndApproveUser('${esc(u.username)}')">✓ Verify</button>`
+      : `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+           <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="resetUserPassword('${esc(u.username)}')">🔑 Reset</button>
+           <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;color:#D97706;" onclick="revokeSession('${esc(u.username)}')">🔒 Revoke</button>
+         </div>`;
+
+    const isSelf = session && session.username && session.username.toLowerCase() === (u.username || "").toLowerCase();
+    const deleteBtn = isSelf
+      ? `<span style="font-size:11px;color:var(--muted);">Current Admin</span>`
+      : `<button class="btn btn-danger-outline" style="padding:5px 10px;font-size:11.5px;" onclick="deleteUserAccount('${esc(u.username)}')">🗑️ Remove</button>`;
+
     tr.innerHTML = `
-      <td><div class="name-cell"><div class="mini-avatar">${initialsOf(u.fullName)}</div><b>${esc(u.fullName)}</b></div></td>
-      <td><code>${esc(u.username)}</code></td>
+      <td><div class="name-cell"><div class="mini-avatar">${initialsOf(u.fullName)}</div><div><b>${esc(u.fullName)}</b>${u.mobile ? `<div style="font-size:11px;color:var(--muted);">${esc(u.mobile)}</div>` : ""}</div></div></td>
+      <td><div style="display:flex;align-items:center;gap:6px;"><code>${esc(u.username)}</code><button type="button" class="btn-mini" title="Copy Login ID" onclick="copyText('${esc(u.username)}','Login ID')">📋</button></div></td>
+      <td>${pwdCell}</td>
       <td><span class="role-badge ${roleClass(u.role)}">${esc(u.role)}</span></td>
       <td>${feeBadge}</td>
-      <td><span class="status-pill ${u.active !== false ? 'normal' : 'critical'}">${u.active !== false ? 'Active' : 'Inactive'}</span></td>
-      <td><button class="btn btn-outline" style="padding:4px 8px;font-size:11px;color:var(--coral);" onclick="revokeSession('${esc(u.username)}')">🔒 Revoke Session</button></td>`;
+      <td><span class="status-pill ${isPending ? 'review' : 'normal'}">${isPending ? 'Pending Verify' : 'Active'}</span></td>
+      <td>${securityBtn}</td>
+      <td>${deleteBtn}</td>`;
     uBody.appendChild(tr);
   });
+}
+
+async function verifyAndApproveUser(username) {
+  let genPass = "Med@" + Math.floor(1000 + Math.random() * 9000);
+  let targetUser = cachedUsers.find(u => u.username === username) || { username, fullName: username, role: "PATIENT" };
+  try {
+    const res = await apiRequest(`/api/admin/users/${encodeURIComponent(username)}/verify`, { method: "POST" });
+    if (res && res.password) genPass = res.password;
+  } catch (e) {
+    // Offline/UserStore fallback
+  }
+  const verified = UserStore.verifyUser(username, genPass);
+  if (verified) targetUser = verified;
+
+  auditEvents.unshift({
+    time: "Just now",
+    type: "USER_VERIFIED_BY_ADMIN",
+    nodes: `Omkar (Admin) → ${username}`,
+    detail: `Payment & entry verified. Credentials sent via SMS & Email to user & Omkar (8766988123 / dhekaneomkar912@gmail.com)`,
+    status: "APPROVED"
+  });
+  LiveHub.publish("USER_VERIFIED", { username, fullName: targetUser.fullName, role: targetUser.role });
+  await render();
+  showUserCredsModal(targetUser.fullName, username, genPass, targetUser.mobile, targetUser.email, "Verified & Credentials Sent via SMS & Email (User + Omkar 8766988123)");
+}
+
+async function resetUserPassword(username) {
+  let genPass = "Med@" + Math.floor(1000 + Math.random() * 9000);
+  let targetUser = cachedUsers.find(u => u.username === username) || { username, fullName: username };
+  try {
+    const res = await apiRequest(`/api/admin/users/${encodeURIComponent(username)}/reset-password`, { method: "POST" });
+    if (res && res.password) genPass = res.password;
+  } catch (e) {}
+  UserStore.verifyUser(username, genPass);
+  auditEvents.unshift({
+    time: "Just now",
+    type: "PASSWORD_REGENERATED",
+    nodes: `Admin Console → ${username}`,
+    detail: `New password generated & sent via SMS & Email to user & Omkar`,
+    status: "UPDATED"
+  });
+  await render();
+  showUserCredsModal(targetUser.fullName, username, genPass, targetUser.mobile, targetUser.email, "New Password Generated & Dispatched via SMS & Email");
+}
+
+async function deleteUserAccount(username) {
+  if (!confirm(`Remove user "${username}" permanently from SecureMedChain?`)) return;
+  try {
+    await apiRequest(`/api/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" });
+  } catch (e) {}
+  UserStore.removeUser(username);
+  auditEvents.unshift({
+    time: "Just now",
+    type: "USER_REMOVED",
+    nodes: `Admin Console → ${username}`,
+    detail: `User account ${username} deleted by Administrator`,
+    status: "REMOVED"
+  });
+  LiveHub.publish("USER_REMOVED", { username });
+  await render();
+  showToast(`User "${username}" removed.`);
+}
+
+function showUserCredsModal(name, loginId, password, mobile, email, subtitle) {
+  document.getElementById("credsList").innerHTML = `
+    <div style="border:1px solid #A7F3D0;background:#ECFDF5;border-radius:12px;padding:16px;">
+      <div style="font-size:15px;font-weight:800;color:#065F46;">✓ ${esc(name)}</div>
+      <div style="font-size:12px;color:#047857;margin:4px 0 12px;">${esc(subtitle)}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13.5px;background:#fff;padding:12px;border-radius:8px;border:1px solid #D1FAE5;line-height:1.8;">
+        <div>Login ID : <b>${esc(loginId)}</b></div>
+        <div>Password : <b>${esc(password)}</b></div>
+        ${mobile ? `<div>SMS To   : <b>${esc(mobile)}</b> &amp; <b>8766988123</b></div>` : ""}
+        ${email ? `<div>Email To : <b>${esc(email)}</b> &amp; <b>dhekaneomkar912@gmail.com</b></div>` : ""}
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="copyText('Login ID: ${esc(loginId)}\\nPassword: ${esc(password)}', 'Credentials')">📋 Copy Login ID &amp; Password</button>
+    </div>`;
+  document.getElementById("credsModal").classList.add("open");
 }
 
 const auditEvents = [
@@ -377,7 +596,7 @@ LiveHub.subscribe("*", (evt) => {
     status: "COMPLIANT"
   });
   renderAuditLog();
-  if (evt.event === "USER_REGISTERED" || evt.event === "RECORD_UPLOADED" || evt.event === "RECORD_UPDATED") {
+  if (["USER_REGISTERED", "USER_VERIFIED", "USER_REMOVED", "RECORD_UPLOADED", "RECORD_UPDATED", "APPOINTMENT_BOOKED", "RX_DISPENSED", "BED_UPDATED"].includes(evt.event)) {
     render();
   }
 });

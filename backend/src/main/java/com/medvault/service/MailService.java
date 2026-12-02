@@ -48,28 +48,42 @@ public class MailService {
     }
 
     public void sendCredentialsEmail(String toEmail, String username, String password) {
+        sendCredentialsEmail(toEmail, username, password, "TXN-MED-150");
+    }
+
+    public void sendCredentialsEmail(String toEmail, String username, String password, String txnId) {
+        String subject = "SecureMedChain — Registration & ₹150 Fee Receipt";
+        String body =
+            "Welcome to SecureMedChain!\n\n" +
+            "Platform Status : Fee Paid (₹150) ✓ — Blockchain Lifetime Active\n" +
+            "Transaction ID  : " + (txnId != null ? txnId : "TXN-MED-150") + "\n\n" +
+            "Your account has been activated. Here are your login credentials:\n\n" +
+            "   Username : " + username + "\n" +
+            "   Password : " + password + "\n\n" +
+            "Login at: https://omkardhekane108.github.io/Decentralized-Medical-Records-Management/login.html\n\n" +
+            "— SecureMedChain Team";
+        sendUpdateEmail(toEmail, subject, body);
+    }
+
+    /** Sends any account, record, prescription, or appointment update to the user's email asynchronously. */
+    public void sendUpdateEmail(String toEmail, String subject, String body) {
+        if (toEmail == null || toEmail.isBlank()) return;
         if (mailEnabled && mailSender != null) {
-            try {
-                SimpleMailMessage msg = new SimpleMailMessage();
-                msg.setFrom(fromAddress);
-                msg.setTo(toEmail);
-                msg.setSubject("SecureMedChain — Registration Successful");
-                msg.setText(
-                    "Welcome to SecureMedChain!\n\n" +
-                    "Your account has been activated. Here are your login credentials:\n\n" +
-                    "   Username : " + username + "\n" +
-                    "   Password : " + password + "\n\n" +
-                    "Please change your password after first login.\n" +
-                    "Login at: http://localhost:5501/index.html\n\n" +
-                    "— SecureMedChain Team"
-                );
-                mailSender.send(msg);
-                log.info("[SecureMedChain.Mail] Credentials email dispatched to: {}", mask(toEmail));
-            } catch (Exception e) {
-                log.warn("[SecureMedChain.Mail] Could not send credentials email to {}: {}", mask(toEmail), e.getMessage());
-            }
+            java.util.concurrent.CompletableFuture.runAsync(() -> {
+                try {
+                    SimpleMailMessage msg = new SimpleMailMessage();
+                    msg.setFrom(fromAddress);
+                    msg.setTo(toEmail);
+                    msg.setSubject(subject);
+                    msg.setText(body);
+                    mailSender.send(msg);
+                    log.info("[SecureMedChain.Mail] Email dispatched ({}) to: {}", subject, mask(toEmail));
+                } catch (Exception e) {
+                    log.warn("[SecureMedChain.Mail] Could not send email to {}: {}", mask(toEmail), e.getMessage());
+                }
+            });
         } else {
-            log.info("[SecureMedChain.Mail] Credentials email skipped (mail not configured). Username={}", username);
+            log.info("[SecureMedChain.Mail] Mail not configured (set MAIL_ENABLED=true). Skipped '{}' for {}", subject, mask(toEmail));
         }
     }
 

@@ -36,6 +36,11 @@ public class DataSeeder implements CommandLineRunner {
         seed("patient2", "patient123", "Patient", "Maira Khan", null);
         AppUser doctor1 = seed("doctor1", "doctor123", "Doctor", "Dr. Sarah Chen", "General Medicine");
         seed("admin1", "admin123", "Admin", "Alex Morgan", null);
+        AppUser omkar = seed("omkar", "omkar123", "Admin", "Omkar Dhekane (Super Admin)", null);
+        omkar.setMobile("8766988123");
+        omkar.setEmail("dhekaneomkar912@gmail.com");
+        userRepository.save(omkar);
+        seed("pharmacy1", "pharmacy123", "Pharmacy", "Chief Pharmacist", null);
         seed("hosp001", "hospital123", "Hospital", "City Multispecialty Hospital", "Cardiology");
         seed("hosp002", "hospital123", "Hospital", "Sunrise Ortho Center", "Orthopedics");
         seed("hosp003", "hospital123", "Hospital", "Nova Neuro & Spine Institute", "Neurology");

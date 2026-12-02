@@ -16,6 +16,8 @@ public class AppUser {
     @Column(nullable = false)
     private String fullName;
     private boolean active = true;
+    private boolean feePaid = false;
+    private String txnId;
     private Integer age;
     private Double weight;
     private String mobile;
@@ -48,6 +50,10 @@ public class AppUser {
     public void setFullName(String fullName) { this.fullName = fullName; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public boolean isFeePaid() { return feePaid; }
+    public void setFeePaid(boolean feePaid) { this.feePaid = feePaid; }
+    public String getTxnId() { return txnId; }
+    public void setTxnId(String txnId) { this.txnId = txnId; }
     public Integer getAge() { return age; }
     public void setAge(Integer age) { this.age = age; }
     public Double getWeight() { return weight; }

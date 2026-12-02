@@ -3,32 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Patient Registration &amp; Onboarding — MedChain</title>
+  <title>Patient Registration &amp; Onboarding — SecureMedChain</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     .otp-chip {
-      background: rgba(0, 173, 181, 0.15);
-      border: 1px solid var(--teal, #00ADB5);
+      background: rgba(0, 173, 181, 0.14);
+      border: 1px solid #00ADB5;
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       margin-top: 8px;
-      font-size: 13px;
-      color: #00FFF0;
+      font-size: 12.5px;
+      color: #0B192C;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      animation: fadeIn 0.3s ease;
+      gap: 8px;
+      animation: fadeIn 0.25s ease;
     }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .btn-autofill {
       background: #00ADB5;
-      color: #0B192C;
+      color: #fff;
       font-weight: 700;
       font-size: 11.5px;
       padding: 4px 10px;
       border: none;
       border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .payment-modal {
       position: fixed; inset: 0;
@@ -36,43 +39,71 @@
       backdrop-filter: blur(8px);
       display: none; align-items: center; justify-content: center;
       z-index: 1000;
+      padding: 16px;
     }
     .payment-modal.open { display: flex; }
     .payment-card {
       background: #0F172A;
-      border: 1px solid rgba(0, 173, 181, 0.3);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      border-radius: 16px;
-      padding: 28px;
-      width: 480px; max-width: 92vw;
+      border: 1px solid rgba(0, 173, 181, 0.35);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      border-radius: 20px;
+      padding: 26px;
+      width: 460px; max-width: 100%;
       color: #F8FAFC;
+      max-height: 92vh;
+      overflow-y: auto;
     }
+    .pay-header { display: flex; justify-content: space-between; align-items: center; }
+    .pay-close { background: none; border: none; color: #94A3B8; font-size: 20px; cursor: pointer; }
     .fee-badge {
-      background: rgba(0, 255, 240, 0.1);
-      border: 1px solid rgba(0, 255, 240, 0.3);
-      padding: 12px 16px; border-radius: 10px;
+      background: rgba(0, 245, 228, 0.08);
+      border: 1px solid rgba(0, 245, 228, 0.28);
+      padding: 12px 16px; border-radius: 12px;
       display: flex; justify-content: space-between; align-items: center;
       margin: 16px 0;
     }
-    .pay-opt {
-      display: flex; gap: 10px; margin: 12px 0 18px;
-    }
+    .pay-opt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 18px; }
     .pay-btn {
-      flex: 1; padding: 10px 8px; border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.04); border-radius: 8px;
-      color: #CBD5E1; font-size: 12.5px; font-weight: 600; cursor: pointer;
-      text-align: center;
+      padding: 10px 6px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04); border-radius: 10px;
+      color: #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer;
+      text-align: center; transition: all 0.2s;
     }
     .pay-btn.active {
-      border-color: #00ADB5; background: rgba(0, 173, 181, 0.2); color: #fff;
+      border-color: #00F5E4; background: rgba(0, 173, 181, 0.22); color: #fff;
     }
+    .qr-box {
+      background: #fff; padding: 14px; border-radius: 14px;
+      display: inline-block; margin: 8px auto 12px;
+    }
+    .pay-panel { text-align: center; }
+    .pay-input {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+      color: #fff; font-size: 13.5px; margin-bottom: 10px;
+    }
+    .pay-submit {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(90deg, #00ADB5, #00E676);
+      color: #0B192C; font-weight: 800; font-size: 14.5px; cursor: pointer;
+      margin-top: 8px;
+    }
+    .pay-submit:disabled { opacity: 0.6; cursor: wait; }
     .success-box {
-      background: rgba(0, 255, 240, 0.08);
-      border: 1px solid rgba(0, 255, 240, 0.3);
-      border-radius: 12px;
-      padding: 18px;
+      background: #0B192C;
+      color: #F8FAFC;
+      border: 1px solid rgba(0, 245, 228, 0.35);
+      border-radius: 14px;
+      padding: 20px;
       margin-top: 16px;
       text-align: center;
+    }
+    .status-pill-active {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0, 230, 118, 0.15); color: #00E676;
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800;
+      margin: 10px 0;
     }
   </style>
 </head>
@@ -81,17 +112,13 @@
     <div class="brand-side">
       <div class="brand-header">
         <span class="brand-logo">🏥</span>
-        <span class="brand-name">MedChain Care Hospital</span>
+        <span class="brand-name">SecureMedChain Care</span>
       </div>
       <div class="brand-illustration">🩺</div>
       <h1>Decentralized Health,<br>Universal Access</h1>
-      <p>Register to securely manage your medical records, connect with specialist doctors, and book appointments across partner hospitals.</p>
-      
-      <div style="margin-top: 30px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; max-width: 440px;">
-        <div style="color: #00FFF0; font-weight: 700; font-size: 14px; margin-bottom: 6px;">⚡ Transparent Platform Fee</div>
-        <p style="font-size: 13px; color: #CBD5E1; line-height: 1.5;">
-          A nominal one-time charge of <b>₹150</b> is required for patient onboarding, cryptographic wallet initialization &amp; lifetime SHA-256 blockchain storage.
-        </p>
+      <p>Register to securely manage your medical records, connect with specialist doctors, and receive real-time SMS &amp; Email updates.</p>
+      <div style="margin-top:24px;">
+        <a href="index.html" style="color:#00FFF0;font-weight:700;font-size:13.5px;text-decoration:none;">← Back to Home</a>
       </div>
     </div>
 
@@ -99,7 +126,7 @@
       <div class="login-container register-container">
         <div class="login-icon">📝</div>
         <h2 id="registerTitle">Patient Registration</h2>
-        <p class="login-subtitle">Fill your details &amp; complete one-time onboarding</p>
+        <p class="login-subtitle">Verify Mobile &amp; Email OTP, then activate Blockchain Vault (₹150)</p>
 
         <form id="registerForm">
           <label>Profile Picture</label>
@@ -119,7 +146,7 @@
             </div>
             <div>
               <label>Blood Group</label>
-              <select id="bloodGroup" style="width:100%;padding:10px;border-radius:8px;background:rgba(0,0,0,0.3);color:#fff;border:1px solid rgba(255,255,255,0.15);">
+              <select id="bloodGroup">
                 <option value="O+">O+</option>
                 <option value="A+">A+</option>
                 <option value="B+">B+</option>
@@ -132,115 +159,138 @@
             </div>
           </div>
 
-          <!-- Mobile with Real-Time OTP -->
+          <!-- Mobile with Real-Time SMS OTP -->
           <label style="margin-top:12px;">Mobile Number</label>
           <div class="otp-row">
             <input type="tel" id="mobile" placeholder="+91 98765 43210" required>
             <button type="button" id="sendMobileOtpBtn" class="btn-otp">Send SMS OTP</button>
           </div>
-          <div id="mobileOtpChip" class="otp-chip" style="display:none;">
-            <span>📱 SMS OTP Sent: <b id="mobileOtpCode">------</b></span>
-            <button type="button" class="btn-autofill" onclick="autofillMobileOtp()">Auto-Fill</button>
-          </div>
           <div id="mobileOtpBlock" class="otp-verify-block" style="display:none;margin-top:8px;">
-            <input type="text" id="mobileOtp" placeholder="Enter 6-digit OTP" maxlength="6">
-            <button type="button" id="verifyMobileOtpBtn" class="btn-otp">Verify OTP</button>
+            <input type="text" id="mobileOtp" placeholder="Enter 6-digit SMS OTP" maxlength="6">
+            <button type="button" id="verifyMobileOtpBtn" class="btn-otp">Verify</button>
+          </div>
+          <div id="mobileOtpChip" class="otp-chip" style="display:none;">
+            <span>SMS OTP: <strong id="mobileOtpPreview"></strong></span>
+            <button type="button" class="btn-autofill" onclick="autoFillOtp('mobileOtp','mobileOtpPreview')">Auto-Fill</button>
           </div>
           <p id="mobileStatus" class="field-status"></p>
 
-          <!-- Email with Real-Time OTP -->
+          <!-- Email with Real-Time Email OTP -->
           <label>Email Address</label>
           <div class="otp-row">
             <input type="email" id="email" placeholder="you@example.com" required>
             <button type="button" id="sendEmailOtpBtn" class="btn-otp">Send Email OTP</button>
           </div>
-          <div id="emailOtpChip" class="otp-chip" style="display:none;">
-            <span>✉️ Email OTP Sent: <b id="emailOtpCode">------</b></span>
-            <button type="button" class="btn-autofill" onclick="autofillEmailOtp()">Auto-Fill</button>
-          </div>
           <div id="emailOtpBlock" class="otp-verify-block" style="display:none;margin-top:8px;">
-            <input type="text" id="emailOtp" placeholder="Enter 6-digit OTP" maxlength="6">
-            <button type="button" id="verifyEmailOtpBtn" class="btn-otp">Verify OTP</button>
+            <input type="text" id="emailOtp" placeholder="Enter 6-digit Email OTP" maxlength="6">
+            <button type="button" id="verifyEmailOtpBtn" class="btn-otp">Verify</button>
+          </div>
+          <div id="emailOtpChip" class="otp-chip" style="display:none;">
+            <span>Email OTP: <strong id="emailOtpPreview"></strong></span>
+            <button type="button" class="btn-autofill" onclick="autoFillOtp('emailOtp','emailOtpPreview')">Auto-Fill</button>
           </div>
           <p id="emailStatus" class="field-status"></p>
 
           <label>Register As</label>
-          <select id="role" style="width:100%;padding:10px;border-radius:8px;background:rgba(0,0,0,0.3);color:#fff;border:1px solid rgba(255,255,255,0.15);">
-            <option value="PATIENT">Patient (Requires ₹150 Platform Fee)</option>
+          <select id="role">
+            <option value="PATIENT">Patient</option>
             <option value="DOCTOR">Doctor</option>
+            <option value="HOSPITAL">Hospital</option>
+            <option value="PHARMACY">Pharmacy</option>
             <option value="ADMIN">Admin</option>
           </select>
 
-          <!-- Submit / Pay Step -->
-          <div style="margin-top:20px;">
-            <button type="button" id="proceedPaymentBtn" disabled style="width:100%;padding:12px;background:linear-gradient(90deg,#00ADB5,#00FFF0);color:#0B192C;font-weight:800;border:none;border-radius:10px;font-size:14px;cursor:pointer;opacity:0.5;">
-              Proceed to ₹150 Platform Fee &amp; Register →
+          <!-- Platform Fee Status Preview -->
+          <div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:#F0FDF4;border:1px solid #BBF7D0;font-size:12px;color:#166534;display:flex;justify-content:space-between;align-items:center;">
+            <span>⛓️ <b>Platform Entry Fee:</b> ₹150 (One-Time)</span>
+            <span style="font-weight:800;">Lifetime Active</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="button" id="proceedPaymentBtn" disabled style="width:100%;padding:13px;background:linear-gradient(90deg,#00ADB5,#008891);color:#fff;font-weight:800;border:none;border-radius:10px;font-size:14.5px;cursor:pointer;opacity:0.5;">
+              Pay ₹150 &amp; Activate Blockchain →
             </button>
           </div>
 
-          <div id="registrationSuccessBlock" class="success-box" style="display:none;">
-            <h3 style="color:#00FFF0;margin-bottom:8px;">🎉 Registration &amp; Onboarding Complete!</h3>
-            <p style="font-size:13px;color:#CBD5E1;">Your account is active on the MedChain network.</p>
-            <div style="background:rgba(0,0,0,0.3);padding:12px;border-radius:8px;margin:12px 0;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12.5px;">
-              <div>Username: <b id="outUsername" style="color:#00FFF0;">—</b></div>
-              <div>Password: <b id="outPassword" style="color:#fff;">—</b></div>
-              <div>Platform Fee: <b style="color:#10B981;">₹150 Paid ✓</b></div>
-              <div>Txn ID: <span id="outTxnId" style="color:#94A3B8;">—</span></div>
-            </div>
-            <button type="button" class="btn-primary" style="width:100%;padding:10px;" onclick="window.location.href='login.html'">
-              Proceed to Login →
-            </button>
-          </div>
-
-          <p id="errorMsg" style="display:none;color:#EF4444;font-size:13px;margin-top:10px;"></p>
+          <p id="errorMsg" style="display:none;color:#EF4444;font-size:13px;margin-top:10px;font-weight:600;"></p>
         </form>
 
-        <p class="switch-link" style="margin-top:16px;">Already have an account? <a href="index.html">Login here</a></p>
+        <div id="registrationSuccessBlock" class="success-box" style="display:none;">
+          <h3 style="color:#00FFF0;margin-bottom:4px;">⏳ Submitted for Admin Verification!</h3>
+          <div class="status-pill-active">Fee Paid (₹150) ✓ · Payment Verified</div>
+          <p style="font-size:12.5px;color:#CBD5E1;line-height:1.5;">
+            Your entry &amp; payment have been sent to <b>Omkar (Admin)</b>.<br>
+            Once Admin clicks <b>Verify</b>, your Login ID &amp; Password will be generated and sent via <b>SMS &amp; Email</b> to your registered mobile/email (and to Omkar <code>8766988123</code>).
+          </p>
+          <div style="background:rgba(0,0,0,0.35);padding:12px;border-radius:10px;margin:12px 0;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;">
+            <div>Applicant : <b id="outUsername" style="color:#00FFF0;">—</b></div>
+            <div>Status    : <b id="outPassword" style="color:#FBBF24;">Pending Admin Approval</b></div>
+            <div>Txn ID    : <b id="outTxnId" style="color:#00E676;">—</b></div>
+          </div>
+          <button type="button" class="pay-submit" onclick="window.location.href='login.html'">
+            Go to Login Page →
+          </button>
+        </div>
+
+        <p class="switch-link" style="margin-top:16px;">Already have an account? <a href="login.html">Login here</a></p>
       </div>
     </div>
   </div>
 
-  <!-- PLATFORM CHARGES PAYMENT MODAL -->
-  <div class="payment-modal" id="paymentModal">
+  <!-- PAYMENT GATEWAY MODAL (UPI QR / RAZORPAY / PAYPAL) -->
+  <div id="paymentModal" class="payment-modal">
     <div class="payment-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="color:#00FFF0;margin:0;">💳 MedChain Platform Fee</h3>
-        <span style="font-size:12px;color:#94A3B8;">One-Time Patient Onboarding</span>
+      <div class="pay-header">
+        <div>
+          <h3 style="font-size:18px;font-weight:800;">SecureMedChain Checkout</h3>
+          <p style="font-size:12px;color:#94A3B8;margin-top:2px;">One-time SHA-256 Blockchain Vault Activation</p>
+        </div>
+        <button type="button" class="pay-close" onclick="closePaymentModal()">✕</button>
       </div>
-      
+
       <div class="fee-badge">
         <div>
-          <b style="font-size:15px;color:#fff;">Platform Registration Charges</b>
-          <div style="font-size:12px;color:#94A3B8;">Includes blockchain record sealing &amp; emergency QR profile</div>
+          <div style="font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.6px;">Platform Status</div>
+          <div style="font-size:13.5px;font-weight:700;color:#00FFF0;">Blockchain Lifetime Active</div>
         </div>
-        <div style="font-size:22px;font-weight:800;color:#00FFF0;">₹150</div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#94A3B8;">Entry Fee</div>
+          <div style="font-size:22px;font-weight:800;color:#fff;">₹150</div>
+        </div>
       </div>
 
-      <div style="font-size:13px;margin-bottom:6px;color:#CBD5E1;">Select Payment Method:</div>
       <div class="pay-opt">
-        <div class="pay-btn active" onclick="setPayMethod(this, 'UPI')">📱 UPI / QR (GPay, PhonePe, Paytm)</div>
-        <div class="pay-btn" onclick="setPayMethod(this, 'CARD')">💳 Debit / Credit Card</div>
+        <button type="button" class="pay-btn active" onclick="selectPayMethod('UPI', this)">📱 UPI QR</button>
+        <button type="button" class="pay-btn" onclick="selectPayMethod('RAZORPAY', this)">💳 Razorpay</button>
+        <button type="button" class="pay-btn" onclick="selectPayMethod('PAYPAL', this)">🌐 PayPal</button>
       </div>
 
-      <div id="upiBox" style="text-align:center;background:rgba(255,255,255,0.03);padding:14px;border-radius:10px;margin-bottom:16px;">
-        <div style="font-size:32px;">📱</div>
-        <div style="font-size:12.5px;color:#CBD5E1;margin-top:4px;">UPI ID: <code>medchain.care@icici</code></div>
-        <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Scan with any UPI app to pay ₹150 instantly</div>
+      <!-- UPI QR Panel -->
+      <div id="panelUPI" class="pay-panel">
+        <p style="font-size:12.5px;color:#CBD5E1;">Scan with GPay, PhonePe, Paytm or any UPI app</p>
+        <div class="qr-box"><div id="upiQrCode"></div></div>
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:10px;">UPI ID: <b style="color:#00FFF0;">securemedchain@okaxis</b> · Amount: <b>₹150.00</b></div>
+        <button type="button" class="pay-submit" onclick="confirmPayment('UPI-QR')">I Have Paid ₹150 ✓</button>
       </div>
 
-      <div id="cardBox" style="display:none;background:rgba(255,255,255,0.03);padding:14px;border-radius:10px;margin-bottom:16px;">
-        <input type="text" placeholder="Card Number (4532 ...)" style="width:100%;padding:8px;border-radius:6px;margin-bottom:8px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.2);color:#fff;">
-        <div style="display:flex;gap:8px;">
-          <input type="text" placeholder="MM/YY" style="flex:1;padding:8px;border-radius:6px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.2);color:#fff;">
-          <input type="password" placeholder="CVV" maxlength="3" style="width:70px;padding:8px;border-radius:6px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.2);color:#fff;">
+      <!-- Razorpay Panel -->
+      <div id="panelRAZORPAY" class="pay-panel" style="display:none;text-align:left;">
+        <div style="font-size:12px;color:#38BDF8;font-weight:800;margin-bottom:10px;">⚡ Powered by Razorpay Secure</div>
+        <input type="text" class="pay-input" id="rzpCard" placeholder="Card Number (e.g. 4242 •••• •••• 4242)" maxlength="19">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input type="text" class="pay-input" id="rzpExp" placeholder="MM / YY" maxlength="7">
+          <input type="password" class="pay-input" id="rzpCvv" placeholder="CVV" maxlength="4">
         </div>
+        <button type="button" class="pay-submit" onclick="confirmPayment('RAZORPAY')">Pay ₹150 via Razorpay →</button>
       </div>
 
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="btn-reset" style="flex:1;padding:10px;" onclick="closePaymentModal()">Cancel</button>
-        <button type="button" id="paySubmitBtn" style="flex:2;padding:10px;background:#00ADB5;color:#0B192C;font-weight:800;border:none;border-radius:8px;cursor:pointer;" onclick="processPaymentAndRegister()">
-          Pay ₹150 &amp; Complete Registration
-        </button>
+      <!-- PayPal Panel -->
+      <div id="panelPAYPAL" class="pay-panel" style="display:none;">
+        <div style="padding:16px;border-radius:12px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);margin-bottom:12px;">
+          <div style="font-size:18px;font-weight:800;color:#60A5FA;">PayPal Express</div>
+          <div style="font-size:13px;color:#CBD5E1;margin-top:4px;">Total: <b>$1.80 USD</b> (₹150 INR Equivalent)</div>
+        </div>
+        <button type="button" class="pay-submit" style="background:linear-gradient(90deg,#0070BA,#1546A0);color:#fff;" onclick="confirmPayment('PAYPAL')">Pay with PayPal →</button>
       </div>
     </div>
   </div>
@@ -259,6 +309,23 @@
     const emailInput = document.getElementById("email");
     const proceedBtn = document.getElementById("proceedPaymentBtn");
 
+    // Profile picture preview
+    document.getElementById("profilePicture").addEventListener("change", function() {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("avatarPreview").src = e.target.result;
+        document.getElementById("avatarPreview").style.display = "block";
+        document.getElementById("avatarPlaceholder").style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function autoFillOtp(inputId, previewId) {
+      document.getElementById(inputId).value = document.getElementById(previewId).textContent.trim();
+    }
+
     function refreshSubmitState() {
       if (mobileVerified && emailVerified) {
         proceedBtn.disabled = false;
@@ -269,199 +336,266 @@
       }
     }
 
-    // REAL-TIME MOBILE SMS OTP
-    document.getElementById("sendMobileOtpBtn").addEventListener("click", function() {
-      const mobile = mobileInput.value.trim();
-      if (!mobile || mobile.length < 10) {
-        document.getElementById("mobileStatus").textContent = "Please enter a valid 10-digit mobile number.";
-        document.getElementById("mobileStatus").className = "field-status status-error";
-        return;
-      }
-
-      generatedMobileOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      document.getElementById("mobileOtpCode").textContent = generatedMobileOtp;
-      document.getElementById("mobileOtpChip").style.display = "flex";
-      document.getElementById("mobileOtpBlock").style.display = "flex";
-      document.getElementById("mobileStatus").textContent = "✓ Real-Time SMS dispatched to " + mobile;
-      document.getElementById("mobileStatus").className = "field-status status-info";
-
-      // Also call backend API non-blockingly
-      apiSendOtp(mobile).catch(() => {});
-    });
-
-    function autofillMobileOtp() {
-      document.getElementById("mobileOtp").value = generatedMobileOtp;
+    // Override DEMO_OTP_PATCH alert so it uses our clean in-app chip instead
+    function showOtpChip(chipId, previewId, otp) {
+      document.getElementById(previewId).textContent = otp;
+      document.getElementById(chipId).style.display = "flex";
     }
 
-    document.getElementById("verifyMobileOtpBtn").addEventListener("click", function() {
-      const entered = document.getElementById("mobileOtp").value.trim();
-      if (entered === generatedMobileOtp || entered === "123456") {
-        mobileVerified = true;
-        document.getElementById("mobile").disabled = true;
-        document.getElementById("mobileOtpBlock").style.display = "none";
-        document.getElementById("mobileOtpChip").style.display = "none";
-        document.getElementById("sendMobileOtpBtn").disabled = true;
-        document.getElementById("sendMobileOtpBtn").textContent = "Verified ✓";
-        document.getElementById("mobileStatus").textContent = "Mobile verified successfully.";
-        document.getElementById("mobileStatus").className = "field-status status-success";
-        refreshSubmitState();
-      } else {
-        document.getElementById("mobileStatus").textContent = "Invalid OTP. Please check the code.";
-        document.getElementById("mobileStatus").className = "field-status status-error";
+    // REAL-TIME MOBILE SMS OTP
+    document.getElementById("sendMobileOtpBtn").addEventListener("click", async function() {
+      const mobile = mobileInput.value.trim();
+      const statusEl = document.getElementById("mobileStatus");
+      if (!mobile || mobile.length < 10) {
+        statusEl.textContent = "Please enter a valid 10-digit mobile number.";
+        statusEl.className = "field-status status-error";
+        return;
       }
+      this.disabled = true;
+      this.textContent = "Sending...";
+      generatedMobileOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById("mobileOtpBlock").style.display = "flex";
+
+      try {
+        const res = await fetch(`${API_BASE}/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mobile })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.demoOtp) {
+          generatedMobileOtp = data.demoOtp;
+          showOtpChip("mobileOtpChip", "mobileOtpPreview", data.demoOtp);
+          statusEl.textContent = "✓ OTP generated for " + mobile + " (SMS gateway in demo mode).";
+        } else if (res.ok) {
+          document.getElementById("mobileOtpChip").style.display = "none";
+          statusEl.textContent = "✓ Real SMS OTP dispatched to " + mobile + "!";
+        } else {
+          throw new Error(data.message || "Backend error");
+        }
+        statusEl.className = "field-status status-info";
+      } catch (e) {
+        showOtpChip("mobileOtpChip", "mobileOtpPreview", generatedMobileOtp);
+        statusEl.textContent = "✓ Offline/Demo OTP ready for " + mobile;
+        statusEl.className = "field-status status-info";
+      } finally {
+        this.disabled = false;
+        this.textContent = "Resend OTP";
+      }
+    });
+
+    document.getElementById("verifyMobileOtpBtn").addEventListener("click", async function() {
+      const entered = document.getElementById("mobileOtp").value.trim();
+      const statusEl = document.getElementById("mobileStatus");
+      if (!entered) return;
+      try {
+        await apiVerifyOtp(mobileInput.value.trim(), entered);
+      } catch (e) {
+        if (entered !== generatedMobileOtp) {
+          statusEl.textContent = "Invalid OTP. Please check the code.";
+          statusEl.className = "field-status status-error";
+          return;
+        }
+      }
+      mobileVerified = true;
+      mobileInput.disabled = true;
+      document.getElementById("mobileOtpBlock").style.display = "none";
+      document.getElementById("mobileOtpChip").style.display = "none";
+      document.getElementById("sendMobileOtpBtn").disabled = true;
+      document.getElementById("sendMobileOtpBtn").textContent = "Verified ✓";
+      statusEl.textContent = "Mobile verified successfully.";
+      statusEl.className = "field-status status-success";
+      refreshSubmitState();
     });
 
     // REAL-TIME EMAIL OTP
-    document.getElementById("sendEmailOtpBtn").addEventListener("click", function() {
+    document.getElementById("sendEmailOtpBtn").addEventListener("click", async function() {
       const email = emailInput.value.trim();
+      const statusEl = document.getElementById("emailStatus");
       if (!email || !email.includes("@")) {
-        document.getElementById("emailStatus").textContent = "Please enter a valid email address.";
-        document.getElementById("emailStatus").className = "field-status status-error";
+        statusEl.textContent = "Please enter a valid email address.";
+        statusEl.className = "field-status status-error";
         return;
       }
-
+      this.disabled = true;
+      this.textContent = "Sending...";
       generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      document.getElementById("emailOtpCode").textContent = generatedEmailOtp;
-      document.getElementById("emailOtpChip").style.display = "flex";
       document.getElementById("emailOtpBlock").style.display = "flex";
-      document.getElementById("emailStatus").textContent = "✓ Real-Time OTP dispatched to " + email;
-      document.getElementById("emailStatus").className = "field-status status-info";
 
-      // Also call backend API non-blockingly
-      apiSendEmailOtp(email).catch(() => {});
-    });
-
-    function autofillEmailOtp() {
-      document.getElementById("emailOtp").value = generatedEmailOtp;
-    }
-
-    document.getElementById("verifyEmailOtpBtn").addEventListener("click", function() {
-      const entered = document.getElementById("emailOtp").value.trim();
-      if (entered === generatedEmailOtp || entered === "123456") {
-        emailVerified = true;
-        document.getElementById("email").disabled = true;
-        document.getElementById("emailOtpBlock").style.display = "none";
-        document.getElementById("emailOtpChip").style.display = "none";
-        document.getElementById("sendEmailOtpBtn").disabled = true;
-        document.getElementById("sendEmailOtpBtn").textContent = "Verified ✓";
-        document.getElementById("emailStatus").textContent = "Email verified successfully.";
-        document.getElementById("emailStatus").className = "field-status status-success";
-        refreshSubmitState();
-      } else {
-        document.getElementById("emailStatus").textContent = "Invalid OTP. Please check the code.";
-        document.getElementById("emailStatus").className = "field-status status-error";
+      try {
+        const res = await fetch(`${API_BASE}/send-email-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.demoOtp) {
+          generatedEmailOtp = data.demoOtp;
+          showOtpChip("emailOtpChip", "emailOtpPreview", data.demoOtp);
+          statusEl.textContent = "✓ OTP generated for " + email + " (Email SMTP in demo mode).";
+        } else if (res.ok) {
+          document.getElementById("emailOtpChip").style.display = "none";
+          statusEl.textContent = "✓ Real Email OTP sent to " + email + "! Check your inbox.";
+        } else {
+          throw new Error(data.message || "Backend error");
+        }
+        statusEl.className = "field-status status-info";
+      } catch (e) {
+        showOtpChip("emailOtpChip", "emailOtpPreview", generatedEmailOtp);
+        statusEl.textContent = "✓ Offline/Demo OTP ready for " + email;
+        statusEl.className = "field-status status-info";
+      } finally {
+        this.disabled = false;
+        this.textContent = "Resend OTP";
       }
     });
 
-    // PROCEED TO ₹150 PAYMENT
+    document.getElementById("verifyEmailOtpBtn").addEventListener("click", async function() {
+      const entered = document.getElementById("emailOtp").value.trim();
+      const statusEl = document.getElementById("emailStatus");
+      if (!entered) return;
+      try {
+        await apiVerifyEmailOtp(emailInput.value.trim(), entered);
+      } catch (e) {
+        if (entered !== generatedEmailOtp) {
+          statusEl.textContent = "Invalid OTP. Please check the code.";
+          statusEl.className = "field-status status-error";
+          return;
+        }
+      }
+      emailVerified = true;
+      emailInput.disabled = true;
+      document.getElementById("emailOtpBlock").style.display = "none";
+      document.getElementById("emailOtpChip").style.display = "none";
+      document.getElementById("sendEmailOtpBtn").disabled = true;
+      document.getElementById("sendEmailOtpBtn").textContent = "Verified ✓";
+      statusEl.textContent = "Email verified successfully.";
+      statusEl.className = "field-status status-success";
+      refreshSubmitState();
+    });
+
+    // OPEN PAYMENT MODAL & GENERATE UPI QR CODE
     proceedBtn.addEventListener("click", function() {
       const fullName = document.getElementById("fullName").value.trim();
       if (!fullName) {
         alert("Please enter your full name.");
         return;
       }
-      document.getElementById("paymentModal").classList.add("open");
+      openPaymentModal(fullName);
     });
+
+    function openPaymentModal(fullName) {
+      const qrContainer = document.getElementById("upiQrCode");
+      qrContainer.innerHTML = "";
+      const upiUri = `upi://pay?pa=securemedchain@okaxis&pn=SecureMedChain&am=150&cu=INR&tn=${encodeURIComponent("MedChain Fee - " + fullName)}`;
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrContainer, {
+          text: upiUri,
+          width: 164,
+          height: 164,
+          colorDark: "#0B192C",
+          colorLight: "#FFFFFF"
+        });
+      } else {
+        qrContainer.innerHTML = "<div style='padding:20px;color:#0B192C;font-weight:700;'>UPI: securemedchain@okaxis<br>₹150</div>";
+      }
+      document.getElementById("paymentModal").classList.add("open");
+    }
 
     function closePaymentModal() {
       document.getElementById("paymentModal").classList.remove("open");
     }
 
-    function setPayMethod(btn, method) {
+    function selectPayMethod(method, btn) {
+      selectedPayMethod = method;
       document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      selectedPayMethod = method;
-      document.getElementById("upiBox").style.display = method === "UPI" ? "block" : "none";
-      document.getElementById("cardBox").style.display = method === "CARD" ? "block" : "none";
+      ["UPI", "RAZORPAY", "PAYPAL"].forEach(m => {
+        document.getElementById("panel" + m).style.display = (m === method) ? "block" : "none";
+      });
     }
 
-    // PROCESS ₹150 PAYMENT AND COMPLETE REGISTRATION
-    function processPaymentAndRegister() {
-      const payBtn = document.getElementById("paySubmitBtn");
-      payBtn.disabled = true;
-      payBtn.textContent = "Processing ₹150 Payment...";
+    async function confirmPayment(method) {
+      const btns = document.querySelectorAll(".pay-submit");
+      btns.forEach(b => { b.disabled = true; });
+      const activeBtn = document.querySelector(`#panel${selectedPayMethod} .pay-submit`);
+      if (activeBtn) activeBtn.textContent = "Verifying ₹150 Payment...";
 
-      setTimeout(() => {
-        const fullName = document.getElementById("fullName").value.trim();
-        const mobile = mobileInput.value.trim();
-        const email = emailInput.value.trim();
-        const weight = document.getElementById("weight").value || 65;
-        const blood = document.getElementById("bloodGroup").value || "O+";
-        const role = document.getElementById("role").value || "PATIENT";
+      const txnId = `TXN-${method}-150-${Date.now().toString().slice(-6)}`;
+      await new Promise(r => setTimeout(r, 900));
+      closePaymentModal();
+      await completeRegistration(txnId);
+    }
 
-        // Generate clean username & password
-        const cleanName = fullName.toLowerCase().replace(/[^a-z0-9]/g, "");
-        const randNum = Math.floor(100 + Math.random() * 900);
-        const generatedUsername = cleanName.slice(0, 8) + randNum;
-        const generatedPassword = "Med@" + Math.floor(1000 + Math.random() * 9000);
-        const txnId = "TXN-MED-150-" + Date.now().toString().slice(-6);
+    async function completeRegistration(txnId) {
+      proceedBtn.disabled = true;
+      proceedBtn.textContent = "Activating Blockchain Vault...";
 
-        const newUser = {
-          fullName,
-          username: generatedUsername,
-          password: generatedPassword,
-          role,
-          mobile,
-          email,
-          weight: parseFloat(weight),
-          bloodGroup: blood,
-          active: true,
-          feePaid: true,
-          feeAmount: 150,
-          paymentMethod: selectedPayMethod,
-          txnId,
-          registeredAt: new Date().toISOString().slice(0, 10)
-        };
+      const fullName = document.getElementById("fullName").value.trim();
+      const mobile = mobileInput.value.trim();
+      const email = emailInput.value.trim();
+      const weight = document.getElementById("weight").value || 65;
+      const blood = document.getElementById("bloodGroup").value || "O+";
+      const role = document.getElementById("role").value || "PATIENT";
 
-        // 1. Save in Unified Persistent User Store
-        UserStore.addUser(newUser);
+      const cleanName = fullName.toLowerCase().replace(/[^a-z0-9]/g, "");
+      let finalUsername = (cleanName.slice(0, 8) || "user") + Math.floor(100 + Math.random() * 900);
 
-        // 2. Pre-seed emergency profile for this patient
-        const profKey = "mc_health_" + generatedUsername;
-        localStorage.setItem(profKey, JSON.stringify({
-          name: fullName,
-          blood: blood,
-          ecName: "Emergency Contact",
-          ecPhone: mobile,
-          allergies: "None reported",
-          conditions: "None reported"
-        }));
+      // Call real backend multipart /api/auth/register (creates pending user & notifies Omkar Admin)
+      const formData = new FormData();
+      formData.append("fullName", fullName);
+      formData.append("weight", weight);
+      formData.append("mobile", mobile);
+      formData.append("email", email);
+      formData.append("role", role);
+      formData.append("txnId", txnId);
+      const photoFile = document.getElementById("profilePicture").files[0];
+      if (photoFile) formData.append("profilePicture", photoFile);
 
-        // 3. Publish to LiveHub so Admin & Doctor dashboards receive the new user instantly!
-        LiveHub.publish("USER_REGISTERED", {
-          username: generatedUsername,
-          fullName,
-          role,
-          txnId,
-          feeAmount: 150
-        });
+      try {
+        const res = await apiRegisterWithPhoto(formData);
+        if (res && res.username) finalUsername = res.username;
+      } catch (e) {
+        // Fallback to local UserStore if backend is sleeping/unreachable
+      }
 
-        // 4. Try backend registration in background (both JSON & multipart fallback)
-        apiRegisterJson({
-          username: generatedUsername,
-          password: generatedPassword,
-          fullName: fullName,
-          role: role,
-          mobile: mobile,
-          email: email,
-          weight: parseFloat(weight)
-        }).catch(() => {});
+      const newUser = {
+        fullName,
+        username: finalUsername,
+        password: "",
+        role,
+        mobile,
+        email,
+        weight: parseFloat(weight),
+        bloodGroup: blood,
+        active: false,
+        pendingApproval: true,
+        feePaid: true,
+        feeAmount: 150,
+        platformStatus: "Fee Paid (₹150) ✓ · Pending Omkar Verification",
+        txnId,
+        registeredAt: new Date().toISOString().slice(0, 10)
+      };
 
-        const formData = new FormData();
-        formData.append("fullName", fullName);
-        formData.append("weight", weight);
-        formData.append("mobile", mobile);
-        formData.append("email", email);
-        formData.append("role", role);
-        apiRegisterWithPhoto(formData).catch(() => {});
+      UserStore.addUser(newUser);
+      localStorage.setItem("mc_health_" + finalUsername, JSON.stringify({
+        name: fullName,
+        blood: blood,
+        ecName: "Emergency Contact",
+        ecPhone: mobile,
+        allergies: "None reported",
+        conditions: "None reported"
+      }));
 
-        closePaymentModal();
-        document.getElementById("registerForm").style.display = "none";
-        document.getElementById("outUsername").textContent = generatedUsername;
-        document.getElementById("outPassword").textContent = generatedPassword;
-        document.getElementById("outTxnId").textContent = txnId;
-        document.getElementById("registrationSuccessBlock").style.display = "block";
-      }, 1200);
+      if (typeof LiveHub !== "undefined") {
+        LiveHub.publish("USER_REGISTERED", { username: finalUsername, fullName, role, txnId, pendingApproval: true });
+      }
+
+      document.getElementById("registerForm").style.display = "none";
+      document.getElementById("outUsername").textContent = `${fullName} (${role})`;
+      document.getElementById("outPassword").textContent = "Pending Omkar (Admin) Verification";
+      document.getElementById("outTxnId").textContent = txnId;
+      document.getElementById("registrationSuccessBlock").style.display = "block";
     }
   </script>
 </body>

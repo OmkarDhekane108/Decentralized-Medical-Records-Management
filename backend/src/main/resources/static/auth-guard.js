@@ -10,11 +10,11 @@ function requireRole(expectedRole) {
   const role = localStorage.getItem("mc_role");
 
   if (!token || !role) {
-    window.location.replace("index.html");
+    window.location.replace("login.html");
     return null;
   }
   if (role.toUpperCase() !== expectedRole.toUpperCase()) {
-    window.location.replace("index.html");
+    window.location.replace("login.html");
     return null;
   }
   return {

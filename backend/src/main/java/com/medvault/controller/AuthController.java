@@ -167,6 +167,7 @@ public class AuthController {
             @RequestParam String mobile,
             @RequestParam String email,
             @RequestParam(defaultValue = "PATIENT") String role,
+            @RequestParam(required = false) String txnId,
             @RequestParam(value = "profilePicture", required = false) MultipartFile profilePicture
     ) {
         // Server-side re-check: don't trust the frontend's "verified" state alone
@@ -187,12 +188,15 @@ public class AuthController {
         while (userRepository.findByUsername(username).isPresent()) {
             username = credentialGenerator.generateUsername(fullName); // regenerate on rare collision
         }
-        String plainPassword = credentialGenerator.generatePassword();
+        String tempPassword = credentialGenerator.generatePassword();
 
-        AppUser user = new AppUser(username, passwordEncoder.encode(plainPassword), role.toUpperCase(), fullName);
+        AppUser user = new AppUser(username, passwordEncoder.encode(tempPassword), role.toUpperCase(), fullName);
         user.setWeight(weight);
         user.setMobile(mobile);
         user.setEmail(email);
+        user.setActive(false); // Pending Omkar / Admin verification
+        user.setFeePaid(txnId != null && !txnId.isBlank());
+        user.setTxnId(txnId);
 
         if (profilePicture != null && !profilePicture.isEmpty()) {
             try {
@@ -209,21 +213,40 @@ public class AuthController {
         otpService.clearVerified("mobile:" + mobile);
         otpService.clearVerified("email:" + email);
 
-        // Send generated credentials to the user
+        // Notify Omkar (Super Admin) via Email & SMS about the new pending registration
+        String adminMobile = "8766988123";
+        String adminEmail = "dhekaneomkar912@gmail.com";
+        String feeInfo = (txnId != null && !txnId.isBlank()) ? "Fee Paid (₹150) ✓ | Txn: " + txnId : "Staff / Unpaid";
+        mailService.sendUpdateEmail(
+                adminEmail,
+                "SecureMedChain — New " + user.getRole() + " Registration Pending Verification",
+                "Hello Omkar (Admin),\n\nA new user has registered and is awaiting your verification:\n\n" +
+                "Name   : " + fullName + "\n" +
+                "Role   : " + user.getRole() + "\n" +
+                "Mobile : " + mobile + "\n" +
+                "Email  : " + email + "\n" +
+                "Status : " + feeInfo + "\n\n" +
+                "Open Admin Dashboard and click 'Verify & Approve' to generate and send their Login ID & Password.\n\n— SecureMedChain"
+        );
         try {
-            mailService.sendCredentialsEmail(email, username, plainPassword);
-        } catch (Exception ignored) {
-            // registration already succeeded; email failure shouldn't block the response
-        }
-        try {
-            smsService.sendOtpSms(mobile, "Your MedChain username is " + username + " and password is " + plainPassword);
-        } catch (Exception ignored) {
-        }
+            smsService.sendOtpSms(adminMobile, "New " + user.getRole() + " reg: " + fullName + " (" + feeInfo + "). Verify in Admin Dashboard.");
+        } catch (Exception ignored) {}
 
-        return ResponseEntity.ok(new RegisterResultResponse(
-                "Registration successful. Credentials sent to your mobile and email.",
-                username, plainPassword, user.getRole()
-        ));
+        // Also notify user that registration is received and pending admin approval
+        mailService.sendUpdateEmail(
+                email,
+                "SecureMedChain — Registration Received (Pending Admin Verification)",
+                "Hello " + fullName + ",\n\nYour registration as " + user.getRole() + " has been received.\n" +
+                "Payment Status: " + feeInfo + "\n\n" +
+                "Once Admin (Omkar) verifies your entry, your Login ID and Password will be sent to your mobile & email.\n\n— SecureMedChain"
+        );
+
+        java.util.Map<String, Object> resp = new java.util.HashMap<>();
+        resp.put("message", "Registration submitted! Pending Admin (Omkar) verification. Login ID & Password will be sent via SMS & Email once verified.");
+        resp.put("username", username);
+        resp.put("role", user.getRole());
+        resp.put("pendingApproval", true);
+        return ResponseEntity.ok(resp);
     }
 
     private String saveProfilePicture(MultipartFile file) throws IOException {

@@ -162,6 +162,13 @@
     }
   });
   if (!DEMO_MODE) $("demoWrap").remove();
+  else {
+    const omk = document.createElement("button");
+    omk.type = "button"; omk.className = "chip";
+    omk.textContent = "👑 omkar / omkar123 (Admin)";
+    omk.onclick = () => { setRole("ADMIN"); $("u").value = "omkar"; $("p").value = "omkar123"; };
+    $("demo").appendChild(omk);
+  }
 
   function setRole(k) {
     role = k;
@@ -178,13 +185,20 @@
 
   // Offline fallbacks: exact credentials only
   function demoLogin(u, p, r) {
+    if (!DEMO_MODE) return null;
+    if (r === "ADMIN" && u.toLowerCase() === "omkar" && p === "omkar123") {
+      return { token: "DEMO_TOKEN_" + Date.now(), username: "omkar", role: "ADMIN", fullName: "Omkar Dhekane (Super Admin)" };
+    }
     const d = ROLES[r].demo;
-    return (DEMO_MODE && u.toLowerCase() === d[0] && p === d[1])
+    return (u.toLowerCase() === d[0] && p === d[1])
       ? { token: "DEMO_TOKEN_" + Date.now(), username: d[0], role: r, fullName: d[2] } : null;
   }
   function storeLogin(u, p, r) {
     if (typeof UserStore === "undefined") return null;
     const f = UserStore.getAllUsers().find(x => (x.username || "").toLowerCase() === u.toLowerCase() && (x.role || "").toUpperCase() === r);
+    if (f && (f.active === false || f.pendingApproval)) {
+      throw new Error("Account is pending Omkar (Admin) verification. Login ID & Password will be sent via SMS & Email once verified.");
+    }
     return (f && f.password && f.password === p)
       ? { token: "STORE_TOKEN_" + Date.now(), username: f.username, role: f.role, fullName: f.fullName || f.username } : null;
   }

@@ -256,7 +256,7 @@
             try {
                 const rM = await apiSendOtp(mobile);
                 mobileOtpBlock.style.display = "flex"; /*AUTOFILL_M*/ if (rM && rM.demoOtp) { mobileOtpInput.value = rM.demoOtp; }
-                mobileStatus.textContent = "OTP sent to your mobile number." + (rM && rM.demoOtp ? "  (Demo OTP: " + rM.demoOtp + ")" : "");
+                mobileStatus.textContent = (rM && rM.demoOtp) ? "Demo mode: OTP auto-filled. Click Verify." : "OTP sent to your mobile number.";
                 mobileStatus.className = "field-status status-info";
             } catch (err) {
                 mobileStatus.textContent = err.message || "Failed to send OTP.";
@@ -310,7 +310,7 @@
             try {
                 const rE = await apiSendEmailOtp(email);
                 emailOtpBlock.style.display = "flex"; /*AUTOFILL_E*/ if (rE && rE.demoOtp) { emailOtpInput.value = rE.demoOtp; }
-                emailStatus.textContent = "OTP sent to your email." + (rE && rE.demoOtp ? "  (Demo OTP: " + rE.demoOtp + ")" : "");
+                emailStatus.textContent = (rE && rE.demoOtp) ? "Demo mode: OTP auto-filled. Click Verify." : "OTP sent to your email.";
                 emailStatus.className = "field-status status-info";
             } catch (err) {
                 emailStatus.textContent = err.message || "Failed to send OTP.";
