@@ -22,6 +22,9 @@ public class MailService {
     @Value("${spring.mail.enabled:false}")
     private boolean mailEnabled;
 
+    @Value("${brevo.api-key:}")
+    private String brevoApiKey;
+
     public void sendOtpEmail(String toEmail, String otp) {
         String subject = "SecureMedChain — Your OTP Code";
         String body =
@@ -54,6 +57,10 @@ public class MailService {
     /** Sends any account, record, prescription, or appointment update to the user's email asynchronously. */
     public void sendUpdateEmail(String toEmail, String subject, String body) {
         if (toEmail == null || toEmail.isBlank()) return;
+        if (brevoApiKey != null && !brevoApiKey.isBlank()) {
+            java.util.concurrent.CompletableFuture.runAsync(() -> sendViaBrevo(toEmail, subject, body));
+            return;
+        }
         if (mailEnabled && mailSender != null) {
             java.util.concurrent.CompletableFuture.runAsync(() -> {
                 try {
@@ -63,14 +70,44 @@ public class MailService {
                     msg.setSubject(subject);
                     msg.setText(body);
                     mailSender.send(msg);
-                    log.info("[SecureMedChain.Mail] Email dispatched ({}) to: {}", subject, mask(toEmail));
+                    log.info("[SecureMedChain.Mail] SMTP email dispatched ({}) to: {}", subject, mask(toEmail));
                 } catch (Exception e) {
-                    log.warn("[SecureMedChain.Mail] Could not send email to {}: {}", mask(toEmail), e.getMessage());
+                    log.warn("[SecureMedChain.Mail] SMTP failed for {}: {}", mask(toEmail), e.getMessage());
                 }
             });
         } else {
-            log.info("[SecureMedChain.Mail] Mail not configured (set MAIL_ENABLED=true). Skipped '{}' for {}", subject, mask(toEmail));
+            log.info("[SecureMedChain.Mail] Mail not configured (set BREVO_API_KEY or MAIL_ENABLED=true). Skipped '{}' for {}", subject, mask(toEmail));
         }
+    }
+
+    private void sendViaBrevo(String toEmail, String subject, String body) {
+        try {
+            String json = String.format(
+                "{\"sender\":{\"name\":\"SecureMedChain\",\"email\":\"%s\"},\"to\":[{\"email\":\"%s\"}],\"subject\":\"%s\",\"textContent\":\"%s\"}",
+                escapeJson(fromAddress), escapeJson(toEmail), escapeJson(subject), escapeJson(body)
+            );
+            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://api.brevo.com/v3/smtp/email"))
+                    .header("accept", "application/json")
+                    .header("content-type", "application/json")
+                    .header("api-key", brevoApiKey)
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+            java.net.http.HttpResponse<String> resp = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                log.info("[SecureMedChain.Mail] Brevo email dispatched ({}) to: {}", subject, mask(toEmail));
+            } else {
+                log.warn("[SecureMedChain.Mail] Brevo HTTP {}: {}", resp.statusCode(), resp.body());
+            }
+        } catch (Exception e) {
+            log.warn("[SecureMedChain.Mail] Brevo failed for {}: {}", mask(toEmail), e.getMessage());
+        }
+    }
+
+    private String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
     }
 
     private String mask(String s) {
