@@ -23,28 +23,14 @@ public class MailService {
     private boolean mailEnabled;
 
     public void sendOtpEmail(String toEmail, String otp) {
-        if (mailEnabled && mailSender != null) {
-            try {
-                SimpleMailMessage msg = new SimpleMailMessage();
-                msg.setFrom(fromAddress);
-                msg.setTo(toEmail);
-                msg.setSubject("SecureMedChain — Your OTP Code");
-                msg.setText(
-                    "Hello,\n\n" +
-                    "Your SecureMedChain verification OTP is:\n\n" +
-                    "   " + otp + "\n\n" +
-                    "This OTP is valid for 5 minutes. Do not share it with anyone.\n\n" +
-                    "— SecureMedChain Security Team"
-                );
-                mailSender.send(msg);
-                log.info("[SecureMedChain.Mail] OTP email dispatched to: {}", mask(toEmail));
-            } catch (Exception e) {
-                log.warn("[SecureMedChain.Mail] Could not send email to {}: {}", mask(toEmail), e.getMessage());
-            }
-        } else {
-            // Mail not configured — OTP is handled by frontend in-app display
-            log.info("[SecureMedChain.Mail] Mail service not configured. OTP delivered via in-app notification for: {}", mask(toEmail));
-        }
+        String subject = "SecureMedChain — Your OTP Code";
+        String body =
+            "Hello,\n\n" +
+            "Your SecureMedChain verification OTP is:\n\n" +
+            "   " + otp + "\n\n" +
+            "This OTP is valid for 5 minutes. Do not share it with anyone.\n\n" +
+            "— SecureMedChain Security Team";
+        sendUpdateEmail(toEmail, subject, body);
     }
 
     public void sendCredentialsEmail(String toEmail, String username, String password) {
