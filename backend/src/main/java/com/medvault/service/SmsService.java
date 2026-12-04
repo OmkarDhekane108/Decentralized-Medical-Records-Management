@@ -45,11 +45,15 @@ public class SmsService {
      * Replace with MSG91 / Twilio if preferred.
      */
     private void sendViaDlt(String mobile, String otp) throws Exception {
+        String digits = mobile.replaceAll("[^0-9]", "");
+        if (digits.length() == 12 && digits.startsWith("91")) {
+            digits = digits.substring(2);
+        }
         String url = "https://www.fast2sms.com/dev/bulkV2"
                 + "?authorization=" + fast2smsApiKey
                 + "&variables_values=" + otp
                 + "&route=otp"
-                + "&numbers=" + mobile.replaceAll("[^0-9]", "");
+                + "&numbers=" + digits;
 
         java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
         java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
