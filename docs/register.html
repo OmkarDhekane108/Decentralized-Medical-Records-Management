@@ -303,6 +303,9 @@
   <script src="user-store.js"></script>
   <script src="live-hub.js"></script>
   <script>
+    // Pre-wake Render backend as soon as page opens so OTP responds immediately
+    fetch(`${API_ORIGIN}/api/hospitals`).catch(() => {});
+
     let generatedMobileOtp = "";
     let generatedEmailOtp = "";
     let mobileVerified = false;

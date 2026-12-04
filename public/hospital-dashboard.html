@@ -474,8 +474,23 @@ function acceptReferralAndAdmit(patientName) {
 // 4. BILLING & DISCHARGE TERMINAL
 function populateBillPatientDropdown() {
   const beds = MedChainLiveHub.getHospitalBeds(HID).filter(b => b.occupied);
-  const sel = document.getElementById("billPatientSelect");
-  sel.innerHTML = '<option value="">-- Select Patient --</option>' + beds.map(b => `<option value="${esc(b.patientName)}">${esc(b.patientName)} (Bed: ${b.id})</option>`).join("");
+  const storePatients = (typeof UserStore !== "undefined") ? UserStore.getPatients() : [];
+  const seen = new Set();
+  const opts = ['<option value="">-- Select Patient --</option>'];
+  beds.forEach(b => {
+    if (b.patientName && !seen.has(b.patientName.toLowerCase())) {
+      seen.add(b.patientName.toLowerCase());
+      opts.push(`<option value="${esc(b.patientName)}">${esc(b.patientName)} (Admitted - Bed ${b.id})</option>`);
+    }
+  });
+  storePatients.forEach(p => {
+    const pName = p.fullName || p.username;
+    if (pName && !seen.has(pName.toLowerCase())) {
+      seen.add(pName.toLowerCase());
+      opts.push(`<option value="${esc(pName)}">${esc(pName)} (${esc(p.username)})</option>`);
+    }
+  });
+  document.getElementById("billPatientSelect").innerHTML = opts.join("");
 }
 
 let activeBillTotal = 0;

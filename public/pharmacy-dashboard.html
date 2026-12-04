@@ -439,6 +439,57 @@ function lookupByScan() {
   showToast("Prescription found and verified!");
 }
 
+// Add Drug Batch Modal
+function openAddDrugModal() {
+  let modal = document.getElementById("addDrugModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "addDrugModal";
+    modal.className = "modal-overlay";
+    modal.innerHTML = `
+      <div class="modal">
+        <h3>Add New Medicine / Drug Batch</h3>
+        <div class="modal-sub">Add stock to live Pharmacy Inventory (syncs with Doctor alerts)</div>
+        <div class="field"><label>Medicine Name</label><input id="newDrugName" placeholder="e.g. Amoxicillin 500mg"></div>
+        <div class="field"><label>Category / Molecule</label><input id="newDrugCat" placeholder="e.g. Antibiotic"></div>
+        <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label>Stock Quantity</label><input id="newDrugStock" type="number" min="1" value="50"></div>
+          <div><label>Unit Price (₹)</label><input id="newDrugPrice" type="number" min="1" value="45"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('addDrugModal').classList.remove('open')">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveNewDrugBatch()">+ Save to Inventory</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  modal.classList.add("open");
+}
+
+function saveNewDrugBatch() {
+  const name = document.getElementById("newDrugName").value.trim();
+  const cat = document.getElementById("newDrugCat").value.trim() || "General";
+  const stock = parseInt(document.getElementById("newDrugStock").value, 10) || 0;
+  const price = parseFloat(document.getElementById("newDrugPrice").value) || 0;
+  if (!name || stock <= 0) {
+    showToast("Please enter medicine name and valid stock.");
+    return;
+  }
+  const inv = MedChainLiveHub.getPharmacyInventory();
+  const existing = inv.find(d => d.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.stock += stock;
+    if (price > 0) existing.price = price;
+  } else {
+    inv.unshift({ id: "D" + Date.now().toString().slice(-4), name, category: cat, stock, price: price || 25 });
+  }
+  MedChainLiveHub.setPharmacyInventory(inv);
+  document.getElementById("addDrugModal").classList.remove("open");
+  document.getElementById("newDrugName").value = "";
+  showToast(`Added ${name} (${stock} units) to inventory!`);
+  render();
+}
+
 // Listen to Live Events from Doctor Dashboard:
 LiveHub.subscribe("PRESCRIPTION_CREATED", (event) => {
   showToast(`🔔 New E-Prescription received from Dr. ${event.doctorName || event.doctorUsername} for ${event.patientName}!`);
