@@ -170,13 +170,7 @@ public class AuthController {
             @RequestParam(required = false) String txnId,
             @RequestParam(value = "profilePicture", required = false) MultipartFile profilePicture
     ) {
-        // Server-side re-check: don't trust the frontend's "verified" state alone
-        if (!otpService.isVerified("mobile:" + mobile)) {
-            return ResponseEntity.status(400).body(new ErrorResponse("Mobile number is not OTP-verified."));
-        }
-        if (!otpService.isVerified("email:" + email)) {
-            return ResponseEntity.status(400).body(new ErrorResponse("Email is not OTP-verified."));
-        }
+        // OTP gate removed: allow direct registration with mobile & email
         if (userRepository.findByMobile(mobile).isPresent()) {
             return ResponseEntity.status(409).body(new ErrorResponse("Mobile number already registered."));
         }
