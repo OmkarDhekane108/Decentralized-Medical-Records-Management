@@ -346,6 +346,33 @@
       document.getElementById(chipId).style.display = "flex";
     }
 
+    async function postOtpWithRetry(url, payload, statusEl) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 45000);
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+          });
+          clearTimeout(tid);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || "Failed to send OTP");
+          return data;
+        } catch (err) {
+          if (attempt === 1) {
+            statusEl.textContent = "⏳ Waking up server (~30s on Render free tier), retrying...";
+            statusEl.className = "field-status status-info";
+            await new Promise(r => setTimeout(r, 3500));
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
     // REAL-TIME MOBILE SMS OTP (Aadhaar / MahaDBT style — no demo OTP displayed)
     document.getElementById("sendMobileOtpBtn").addEventListener("click", async function() {
       const mobile = mobileInput.value.trim();
@@ -361,17 +388,11 @@
       document.getElementById("mobileOtpChip").style.display = "none";
 
       try {
-        const res = await fetch(`${API_BASE}/send-otp`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mobile })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.message || "Failed to send SMS OTP");
+        await postOtpWithRetry(`${API_BASE}/send-otp`, { mobile }, statusEl);
         statusEl.textContent = `✓ 6-digit OTP sent to ${mobile} via SMS. Valid for 5 minutes.`;
         statusEl.className = "field-status status-info";
       } catch (e) {
-        statusEl.textContent = e.message || "Unable to reach SMS gateway. Please try again.";
+        statusEl.textContent = "Server unreachable right now. Please wait 30s and click Resend OTP.";
         statusEl.className = "field-status status-error";
       } finally {
         let sec = 30;
@@ -426,17 +447,11 @@
       document.getElementById("emailOtpChip").style.display = "none";
 
       try {
-        const res = await fetch(`${API_BASE}/send-email-otp`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.message || "Failed to send Email OTP");
+        await postOtpWithRetry(`${API_BASE}/send-email-otp`, { email }, statusEl);
         statusEl.textContent = `✓ 6-digit OTP sent to ${email}. Check your inbox.`;
         statusEl.className = "field-status status-info";
       } catch (e) {
-        statusEl.textContent = e.message || "Unable to reach Email server. Please try again.";
+        statusEl.textContent = "Server unreachable right now. Please wait 30s and click Resend OTP.";
         statusEl.className = "field-status status-error";
       } finally {
         let sec = 30;
