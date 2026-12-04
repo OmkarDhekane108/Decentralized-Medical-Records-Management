@@ -18,6 +18,7 @@ public class AppUser {
     private boolean active = true;
     private boolean feePaid = false;
     private String txnId;
+    private String issuedPassword;
     private Integer age;
     private Double weight;
     private String mobile;
@@ -54,6 +55,8 @@ public class AppUser {
     public void setFeePaid(boolean feePaid) { this.feePaid = feePaid; }
     public String getTxnId() { return txnId; }
     public void setTxnId(String txnId) { this.txnId = txnId; }
+    public String getIssuedPassword() { return issuedPassword; }
+    public void setIssuedPassword(String issuedPassword) { this.issuedPassword = issuedPassword; }
     public Integer getAge() { return age; }
     public void setAge(Integer age) { this.age = age; }
     public Double getWeight() { return weight; }

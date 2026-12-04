@@ -35,12 +35,13 @@ public class DataSeeder implements CommandLineRunner {
         seed("patient1", "patient123", "Patient", "John Carter", null);
         seed("patient2", "patient123", "Patient", "Maira Khan", null);
         AppUser doctor1 = seed("doctor1", "doctor123", "Doctor", "Dr. Sarah Chen", "General Medicine");
+        seed("doctor2", "doctor123", "Doctor", "Dr. Rajesh Deshmukh", "Cardiology");
         seed("admin1", "admin123", "Admin", "Alex Morgan", null);
         AppUser omkar = seed("omkar", "omkar123", "Admin", "Omkar Dhekane (Super Admin)", null);
         omkar.setMobile("8766988123");
         omkar.setEmail("dhekaneomkar912@gmail.com");
         userRepository.save(omkar);
-        seed("pharmacy1", "pharmacy123", "Pharmacy", "Chief Pharmacist", null);
+        seed("pharmacy1", "pharmacy123", "Pharmacy", "Central Hospital Pharmacy", null);
         seed("hosp001", "hospital123", "Hospital", "City Multispecialty Hospital", "Cardiology");
         seed("hosp002", "hospital123", "Hospital", "Sunrise Ortho Center", "Orthopedics");
         seed("hosp003", "hospital123", "Hospital", "Nova Neuro & Spine Institute", "Neurology");
@@ -97,6 +98,9 @@ public class DataSeeder implements CommandLineRunner {
         AppUser user = userRepository.findByUsername(username).orElse(null);
         if (user == null) {
             user = new AppUser(username, passwordEncoder.encode(rawPassword), role, fullName);
+        }
+        if (user.getIssuedPassword() == null || user.getIssuedPassword().isBlank()) {
+            user.setIssuedPassword(rawPassword);
         }
         if (specialization != null) {
             user.setSpecialization(specialization);

@@ -267,10 +267,14 @@
 
       <!-- UPI QR Panel -->
       <div id="panelUPI" class="pay-panel">
-        <p style="font-size:12.5px;color:#CBD5E1;">Scan with GPay, PhonePe, Paytm or any UPI app</p>
+        <p style="font-size:12.5px;color:#CBD5E1;">Scan with GPay, PhonePe, Paytm or enter your UPI ID / UTR</p>
         <div class="qr-box"><div id="upiQrCode"></div></div>
-        <div style="font-size:12px;color:#94A3B8;margin-bottom:10px;">UPI ID: <b style="color:#00FFF0;">securemedchain@okaxis</b> · Amount: <b>₹150.00</b></div>
-        <button type="button" class="pay-submit" onclick="confirmPayment('UPI-QR')">I Have Paid ₹150 ✓</button>
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:8px;">Merchant: <b style="color:#00FFF0;">SecureMedChain</b> · Amount: <b>₹150.00</b></div>
+        <input type="text" class="pay-input" id="upiTxnRef" placeholder="Enter 12-digit UPI Ref / UTR (optional)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <a id="upiDeepLink" href="#" class="pay-submit" style="text-decoration:none;display:flex;align-items:center;justify-content:center;background:rgba(0,173,181,0.2);color:#00FFF0;border:1px solid #00ADB5;">📱 Open UPI App</a>
+          <button type="button" class="pay-submit" onclick="confirmPayment('UPI')">Verify &amp; Pay ₹150 ✓</button>
+        </div>
       </div>
 
       <!-- Razorpay Panel -->
@@ -342,7 +346,7 @@
       document.getElementById(chipId).style.display = "flex";
     }
 
-    // REAL-TIME MOBILE SMS OTP
+    // REAL-TIME MOBILE SMS OTP (Aadhaar / MahaDBT style — no demo OTP displayed)
     document.getElementById("sendMobileOtpBtn").addEventListener("click", async function() {
       const mobile = mobileInput.value.trim();
       const statusEl = document.getElementById("mobileStatus");
@@ -353,8 +357,8 @@
       }
       this.disabled = true;
       this.textContent = "Sending...";
-      generatedMobileOtp = Math.floor(100000 + Math.random() * 900000).toString();
       document.getElementById("mobileOtpBlock").style.display = "flex";
+      document.getElementById("mobileOtpChip").style.display = "none";
 
       try {
         const res = await fetch(`${API_BASE}/send-otp`, {
@@ -363,52 +367,51 @@
           body: JSON.stringify({ mobile })
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.demoOtp) {
-          generatedMobileOtp = data.demoOtp;
-          showOtpChip("mobileOtpChip", "mobileOtpPreview", data.demoOtp);
-          statusEl.textContent = "✓ OTP generated for " + mobile + " (SMS gateway in demo mode).";
-        } else if (res.ok) {
-          document.getElementById("mobileOtpChip").style.display = "none";
-          statusEl.textContent = "✓ Real SMS OTP dispatched to " + mobile + "!";
-        } else {
-          throw new Error(data.message || "Backend error");
-        }
+        if (!res.ok) throw new Error(data.message || "Failed to send SMS OTP");
+        statusEl.textContent = `✓ 6-digit OTP sent to ${mobile} via SMS. Valid for 5 minutes.`;
         statusEl.className = "field-status status-info";
       } catch (e) {
-        showOtpChip("mobileOtpChip", "mobileOtpPreview", generatedMobileOtp);
-        statusEl.textContent = "✓ Offline/Demo OTP ready for " + mobile;
-        statusEl.className = "field-status status-info";
+        statusEl.textContent = e.message || "Unable to reach SMS gateway. Please try again.";
+        statusEl.className = "field-status status-error";
       } finally {
-        this.disabled = false;
-        this.textContent = "Resend OTP";
+        let sec = 30;
+        const btn = this;
+        const timer = setInterval(() => {
+          btn.textContent = `Resend (${sec--}s)`;
+          if (sec < 0) {
+            clearInterval(timer);
+            btn.disabled = false;
+            btn.textContent = "Resend OTP";
+          }
+        }, 1000);
       }
     });
 
     document.getElementById("verifyMobileOtpBtn").addEventListener("click", async function() {
       const entered = document.getElementById("mobileOtp").value.trim();
       const statusEl = document.getElementById("mobileStatus");
-      if (!entered) return;
+      if (!entered || entered.length < 4) {
+        statusEl.textContent = "Enter the 6-digit SMS OTP.";
+        statusEl.className = "field-status status-error";
+        return;
+      }
       try {
         await apiVerifyOtp(mobileInput.value.trim(), entered);
+        mobileVerified = true;
+        mobileInput.disabled = true;
+        document.getElementById("mobileOtpBlock").style.display = "none";
+        document.getElementById("sendMobileOtpBtn").disabled = true;
+        document.getElementById("sendMobileOtpBtn").textContent = "Verified ✓";
+        statusEl.textContent = "Mobile verified successfully.";
+        statusEl.className = "field-status status-success";
+        refreshSubmitState();
       } catch (e) {
-        if (entered !== generatedMobileOtp) {
-          statusEl.textContent = "Invalid OTP. Please check the code.";
-          statusEl.className = "field-status status-error";
-          return;
-        }
+        statusEl.textContent = e.message || "Invalid OTP. Please check the code.";
+        statusEl.className = "field-status status-error";
       }
-      mobileVerified = true;
-      mobileInput.disabled = true;
-      document.getElementById("mobileOtpBlock").style.display = "none";
-      document.getElementById("mobileOtpChip").style.display = "none";
-      document.getElementById("sendMobileOtpBtn").disabled = true;
-      document.getElementById("sendMobileOtpBtn").textContent = "Verified ✓";
-      statusEl.textContent = "Mobile verified successfully.";
-      statusEl.className = "field-status status-success";
-      refreshSubmitState();
     });
 
-    // REAL-TIME EMAIL OTP
+    // REAL-TIME EMAIL OTP (Aadhaar / MahaDBT style — no demo OTP displayed)
     document.getElementById("sendEmailOtpBtn").addEventListener("click", async function() {
       const email = emailInput.value.trim();
       const statusEl = document.getElementById("emailStatus");
@@ -419,8 +422,8 @@
       }
       this.disabled = true;
       this.textContent = "Sending...";
-      generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       document.getElementById("emailOtpBlock").style.display = "flex";
+      document.getElementById("emailOtpChip").style.display = "none";
 
       try {
         const res = await fetch(`${API_BASE}/send-email-otp`, {
@@ -429,49 +432,48 @@
           body: JSON.stringify({ email })
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.demoOtp) {
-          generatedEmailOtp = data.demoOtp;
-          showOtpChip("emailOtpChip", "emailOtpPreview", data.demoOtp);
-          statusEl.textContent = "✓ OTP generated for " + email + " (Email SMTP in demo mode).";
-        } else if (res.ok) {
-          document.getElementById("emailOtpChip").style.display = "none";
-          statusEl.textContent = "✓ Real Email OTP sent to " + email + "! Check your inbox.";
-        } else {
-          throw new Error(data.message || "Backend error");
-        }
+        if (!res.ok) throw new Error(data.message || "Failed to send Email OTP");
+        statusEl.textContent = `✓ 6-digit OTP sent to ${email}. Check your inbox.`;
         statusEl.className = "field-status status-info";
       } catch (e) {
-        showOtpChip("emailOtpChip", "emailOtpPreview", generatedEmailOtp);
-        statusEl.textContent = "✓ Offline/Demo OTP ready for " + email;
-        statusEl.className = "field-status status-info";
+        statusEl.textContent = e.message || "Unable to reach Email server. Please try again.";
+        statusEl.className = "field-status status-error";
       } finally {
-        this.disabled = false;
-        this.textContent = "Resend OTP";
+        let sec = 30;
+        const btn = this;
+        const timer = setInterval(() => {
+          btn.textContent = `Resend (${sec--}s)`;
+          if (sec < 0) {
+            clearInterval(timer);
+            btn.disabled = false;
+            btn.textContent = "Resend OTP";
+          }
+        }, 1000);
       }
     });
 
     document.getElementById("verifyEmailOtpBtn").addEventListener("click", async function() {
       const entered = document.getElementById("emailOtp").value.trim();
       const statusEl = document.getElementById("emailStatus");
-      if (!entered) return;
+      if (!entered || entered.length < 4) {
+        statusEl.textContent = "Enter the 6-digit Email OTP.";
+        statusEl.className = "field-status status-error";
+        return;
+      }
       try {
         await apiVerifyEmailOtp(emailInput.value.trim(), entered);
+        emailVerified = true;
+        emailInput.disabled = true;
+        document.getElementById("emailOtpBlock").style.display = "none";
+        document.getElementById("sendEmailOtpBtn").disabled = true;
+        document.getElementById("sendEmailOtpBtn").textContent = "Verified ✓";
+        statusEl.textContent = "Email verified successfully.";
+        statusEl.className = "field-status status-success";
+        refreshSubmitState();
       } catch (e) {
-        if (entered !== generatedEmailOtp) {
-          statusEl.textContent = "Invalid OTP. Please check the code.";
-          statusEl.className = "field-status status-error";
-          return;
-        }
+        statusEl.textContent = e.message || "Invalid OTP. Please check the code.";
+        statusEl.className = "field-status status-error";
       }
-      emailVerified = true;
-      emailInput.disabled = true;
-      document.getElementById("emailOtpBlock").style.display = "none";
-      document.getElementById("emailOtpChip").style.display = "none";
-      document.getElementById("sendEmailOtpBtn").disabled = true;
-      document.getElementById("sendEmailOtpBtn").textContent = "Verified ✓";
-      statusEl.textContent = "Email verified successfully.";
-      statusEl.className = "field-status status-success";
-      refreshSubmitState();
     });
 
     // OPEN PAYMENT MODAL & GENERATE UPI QR CODE
@@ -487,7 +489,9 @@
     function openPaymentModal(fullName) {
       const qrContainer = document.getElementById("upiQrCode");
       qrContainer.innerHTML = "";
-      const upiUri = `upi://pay?pa=securemedchain@okaxis&pn=SecureMedChain&am=150&cu=INR&tn=${encodeURIComponent("MedChain Fee - " + fullName)}`;
+      const upiUri = `upi://pay?pa=dhekaneomkar912@okicici&pn=SecureMedChain&am=150&cu=INR&tn=${encodeURIComponent("MedChain Fee - " + fullName)}`;
+      const deepLink = document.getElementById("upiDeepLink");
+      if (deepLink) deepLink.href = upiUri;
       if (typeof QRCode !== "undefined") {
         new QRCode(qrContainer, {
           text: upiUri,
@@ -497,7 +501,7 @@
           colorLight: "#FFFFFF"
         });
       } else {
-        qrContainer.innerHTML = "<div style='padding:20px;color:#0B192C;font-weight:700;'>UPI: securemedchain@okaxis<br>₹150</div>";
+        qrContainer.innerHTML = "<div style='padding:20px;color:#0B192C;font-weight:700;'>UPI: ₹150</div>";
       }
       document.getElementById("paymentModal").classList.add("open");
     }

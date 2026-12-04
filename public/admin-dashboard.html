@@ -159,7 +159,7 @@
           <h3>Registered System Users (All Credentials &amp; Access)</h3>
           <div class="hint">Patient, Doctor, Hospital, Pharmacy &amp; Admin — Login ID, Password, Security Action &amp; Remove</div>
         </div>
-        <button class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="toggleAllPasswords()" id="toggleAllPwdBtn">👁️ Show All Passwords</button>
+        <button class="btn btn-outline" style="padding:7px 12px;font-size:12px;" onclick="toggleAllPasswords()" id="toggleAllPwdBtn">🙈 Hide Passwords</button>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -321,7 +321,7 @@ async function render() {
         map.set(u.username, {
           ...existing,
           ...u,
-          password: existing.password || u.password,
+          password: u.issuedPassword || existing.password || u.password || "",
           fullName: u.fullName || existing.fullName || u.username
         });
       });
@@ -348,7 +348,7 @@ async function render() {
   renderAuditLog();
 }
 
-let showAllPasswords = false;
+let showAllPasswords = true;
 function toggleAllPasswords() {
   showAllPasswords = !showAllPasswords;
   document.getElementById("toggleAllPwdBtn").textContent = showAllPasswords ? "🙈 Hide Passwords" : "👁️ Show All Passwords";
@@ -441,12 +441,13 @@ function renderUserTable(users) {
       ? `<span style="color:#059669;font-size:11.5px;font-weight:700;">Paid ₹150 ✓</span>`
       : `<span style="color:var(--muted);font-size:11.5px;">Staff (Waived)</span>`;
 
-    const hasPlainPwd = Boolean(u.password);
+    const plainPwd = u.password || u.issuedPassword || "";
+    const hasPlainPwd = Boolean(plainPwd);
     const pwdCell = hasPlainPwd
       ? `<div class="pwd-chip">
-           <span data-shown="${showAllPasswords ? "1" : "0"}">${showAllPasswords ? esc(u.password) : "••••••••"}</span>
-           <button type="button" class="btn-mini" title="Show/Hide" onclick="toggleRowPwd(this, '${encodeURIComponent(u.password)}')">${showAllPasswords ? "🙈" : "👁️"}</button>
-           <button type="button" class="btn-mini" title="Copy Password" onclick="copyText('${esc(u.password)}','Password')">📋</button>
+           <span data-shown="${showAllPasswords ? "1" : "0"}">${showAllPasswords ? esc(plainPwd) : "••••••••"}</span>
+           <button type="button" class="btn-mini" title="Show/Hide" onclick="toggleRowPwd(this, '${encodeURIComponent(plainPwd)}')">${showAllPasswords ? "🙈" : "👁️"}</button>
+           <button type="button" class="btn-mini" title="Copy Password" onclick="copyText('${esc(plainPwd)}','Password')">📋</button>
          </div>`
       : `<span style="font-size:11.5px;color:var(--muted);">Encrypted</span> <button type="button" class="btn btn-ghost" style="padding:3px 7px;font-size:11px;margin-left:4px;" onclick="resetUserPassword('${esc(u.username)}')">🔑 Generate</button>`;
 
@@ -460,7 +461,7 @@ function renderUserTable(users) {
     const isSelf = session && session.username && session.username.toLowerCase() === (u.username || "").toLowerCase();
     const deleteBtn = isSelf
       ? `<span style="font-size:11px;color:var(--muted);">Current Admin</span>`
-      : `<button class="btn btn-danger-outline" style="padding:5px 10px;font-size:11.5px;" onclick="deleteUserAccount('${esc(u.username)}')">🗑️ Remove</button>`;
+      : `<button type="button" class="btn btn-danger-outline" style="padding:5px 10px;font-size:11.5px;" onclick="deleteUserAccount('${esc(u.username)}')">🗑️ Remove</button>`;
 
     tr.innerHTML = `
       <td><div class="name-cell"><div class="mini-avatar">${initialsOf(u.fullName)}</div><div><b>${esc(u.fullName)}</b>${u.mobile ? `<div style="font-size:11px;color:var(--muted);">${esc(u.mobile)}</div>` : ""}</div></div></td>
@@ -519,11 +520,13 @@ async function resetUserPassword(username) {
 }
 
 async function deleteUserAccount(username) {
-  if (!confirm(`Remove user "${username}" permanently from SecureMedChain?`)) return;
   try {
     await apiRequest(`/api/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" });
   } catch (e) {}
   UserStore.removeUser(username);
+  cachedUsers = cachedUsers.filter(u => u.username !== username);
+  renderPendingApprovals(cachedUsers);
+  renderUserTable(cachedUsers);
   auditEvents.unshift({
     time: "Just now",
     type: "USER_REMOVED",
@@ -531,8 +534,8 @@ async function deleteUserAccount(username) {
     detail: `User account ${username} deleted by Administrator`,
     status: "REMOVED"
   });
+  renderAuditLog();
   LiveHub.publish("USER_REMOVED", { username });
-  await render();
   showToast(`User "${username}" removed.`);
 }
 

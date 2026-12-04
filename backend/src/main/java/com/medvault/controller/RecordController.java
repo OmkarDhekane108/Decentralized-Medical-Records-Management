@@ -184,6 +184,7 @@ public class RecordController {
 
         String plainPassword = credentialGenerator.generatePassword();
         user.setPasswordHash(passwordEncoder.encode(plainPassword));
+        user.setIssuedPassword(plainPassword);
         user.setActive(true);
         userRepository.save(user);
 
@@ -235,6 +236,7 @@ public class RecordController {
         }
         String plainPassword = credentialGenerator.generatePassword();
         user.setPasswordHash(passwordEncoder.encode(plainPassword));
+        user.setIssuedPassword(plainPassword);
         user.setActive(true);
         userRepository.save(user);
 
