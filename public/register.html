@@ -159,13 +159,37 @@
             </div>
           </div>
 
-          <!-- Mobile Number -->
+          <!-- Mobile with Real-Time SMS OTP -->
           <label style="margin-top:12px;">Mobile Number</label>
-          <input type="tel" id="mobile" placeholder="+91 98765 43210" required>
+          <div class="otp-row">
+            <input type="tel" id="mobile" placeholder="+91 98765 43210" required>
+            <button type="button" id="sendMobileOtpBtn" class="btn-otp">Send SMS OTP</button>
+          </div>
+          <div id="mobileOtpBlock" class="otp-verify-block" style="display:none;margin-top:8px;">
+            <input type="text" id="mobileOtp" placeholder="Enter 6-digit SMS OTP" maxlength="6">
+            <button type="button" id="verifyMobileOtpBtn" class="btn-otp">Verify</button>
+          </div>
+          <div id="mobileOtpChip" class="otp-chip" style="display:none;">
+            <span>SMS OTP: <strong id="mobileOtpPreview"></strong></span>
+            <button type="button" class="btn-autofill" onclick="autoFillOtp('mobileOtp','mobileOtpPreview')">Auto-Fill</button>
+          </div>
+          <p id="mobileStatus" class="field-status"></p>
 
-          <!-- Email Address -->
+          <!-- Email with Real-Time Email OTP -->
           <label>Email Address</label>
-          <input type="email" id="email" placeholder="you@example.com" required>
+          <div class="otp-row">
+            <input type="email" id="email" placeholder="you@example.com" required>
+            <button type="button" id="sendEmailOtpBtn" class="btn-otp">Send Email OTP</button>
+          </div>
+          <div id="emailOtpBlock" class="otp-verify-block" style="display:none;margin-top:8px;">
+            <input type="text" id="emailOtp" placeholder="Enter 6-digit Email OTP" maxlength="6">
+            <button type="button" id="verifyEmailOtpBtn" class="btn-otp">Verify</button>
+          </div>
+          <div id="emailOtpChip" class="otp-chip" style="display:none;">
+            <span>Email OTP: <strong id="emailOtpPreview"></strong></span>
+            <button type="button" class="btn-autofill" onclick="autoFillOtp('emailOtp','emailOtpPreview')">Auto-Fill</button>
+          </div>
+          <p id="emailStatus" class="field-status"></p>
 
           <label>Register As</label>
           <select id="role">
@@ -183,7 +207,7 @@
           </div>
 
           <div style="margin-top:16px;">
-            <button type="button" id="proceedPaymentBtn" style="width:100%;padding:13px;background:linear-gradient(90deg,#00ADB5,#008891);color:#fff;font-weight:800;border:none;border-radius:10px;font-size:14.5px;cursor:pointer;">
+            <button type="button" id="proceedPaymentBtn" disabled style="width:100%;padding:13px;background:linear-gradient(90deg,#00ADB5,#008891);color:#fff;font-weight:800;border:none;border-radius:10px;font-size:14.5px;cursor:pointer;opacity:0.5;">
               Pay ₹150 &amp; Activate Blockchain →
             </button>
           </div>
