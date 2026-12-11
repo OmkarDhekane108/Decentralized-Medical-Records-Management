@@ -481,9 +481,137 @@ a { text-decoration: none; color: inherit; }
   transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
 .reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ---- UX4G Utility Bar & News Ticker ---- */
+.ux4g-topbar {
+  background: #032e42;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 6px 24px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: relative;
+  z-index: 120;
+}
+.ux4g-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ux4g-btn {
+  background: rgba(255,255,255,0.08);
+  color: #E2E8F0;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ux4g-btn:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+.theme-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; display: inline-block; }
+
+.ux4g-ticker-wrap {
+  background: #0b2c5a;
+  border-bottom: 1px solid rgba(0,245,228,0.15);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 7px 0;
+  font-size: 12.5px;
+  color: #E2E8F0;
+}
+.ux4g-ticker {
+  display: inline-block;
+  padding-left: 100%;
+  animation: ux4gTicker 45s linear infinite;
+}
+.ux4g-ticker-wrap:hover .ux4g-ticker { animation-play-state: paused; }
+@keyframes ux4gTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+/* ---- Sticky Side Tabs ---- */
+.fixed-side-wrap {
+  position: fixed; right: 0; top: 42%; z-index: 95;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.fixed-side-btn {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  padding: 14px 8px;
+  background: linear-gradient(180deg, #FF7A00, #E34802);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  border-radius: 10px 0 0 10px;
+  box-shadow: -4px 4px 16px rgba(0,0,0,0.35);
+  transition: transform 0.25s ease;
+  letter-spacing: 0.5px;
+}
+.fixed-side-btn.teal { background: linear-gradient(180deg, var(--teal), #00777F); }
+.fixed-side-btn:hover { transform: scale(1.08); }
+
+/* ---- FAQ Accordion ---- */
+.faq-section { padding: 70px 0; }
+.faq-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.faq-q {
+  width: 100%; text-align: left; background: none; border: none; color: #fff;
+  padding: 18px 22px; font-size: 15px; font-weight: 700; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; font-family: inherit;
+}
+.faq-q .arrow { transition: transform 0.3s ease; font-size: 12px; color: var(--cyan); }
+.faq-item.open .faq-q .arrow { transform: rotate(180deg); }
+.faq-a { display: none; padding: 0 22px 18px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.faq-item.open .faq-a { display: block; }
+
+/* ---- UX4G Accessibility Drawer ---- */
+.a11y-drawer {
+  position: fixed; left: 16px; bottom: 16px; z-index: 200;
+  background: #0B1B33; border: 1px solid var(--teal); border-radius: 16px;
+  padding: 18px; width: 290px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  display: none;
+}
+.a11y-drawer.open { display: block; }
+.a11y-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+body.a11y-dyslexic * { font-family: 'Comic Sans MS', 'OpenDyslexic', sans-serif !important; letter-spacing: 0.04em; }
+body.a11y-invert { filter: invert(1) hue-rotate(180deg); }
+body.a11y-pause * { animation: none !important; transition: none !important; }
 </style>
 </head>
 <body>
+
+<!-- UX4G Top Utility Bar -->
+<div class="ux4g-topbar">
+  <div style="color:#CBD5E1;">📞 Helpline: <b style="color:#00F5E4;">022-49150800</b> &nbsp;|&nbsp; ⛓️ SecureMedChain Portal</div>
+  <div class="ux4g-controls">
+    <button type="button" class="ux4g-btn" onclick="setFontSize(1.1)">A+</button>
+    <button type="button" class="ux4g-btn" onclick="setFontSize(1)">A</button>
+    <button type="button" class="ux4g-btn" onclick="setFontSize(0.9)">A-</button>
+    <span class="theme-dot" style="background:#00ADB5;" title="Teal Theme" onclick="setTheme('#050D1A','#00ADB5')"></span>
+    <span class="theme-dot" style="background:#002B70;" title="Navy Blue Theme" onclick="setTheme('#001B48','#0056D2')"></span>
+    <span class="theme-dot" style="background:#FF7A00;" title="Orange Theme" onclick="setTheme('#1A0F05','#FF7A00')"></span>
+    <span class="theme-dot" style="background:#000000;" title="High Contrast Black" onclick="setTheme('#000000','#00F5E4')"></span>
+    <button type="button" class="ux4g-btn" id="langBtn" onclick="toggleLanguage()">🌐 मराठी / EN</button>
+    <button type="button" class="ux4g-btn" onclick="toggleA11yDrawer()">♿ Accessibility (Ctrl+F2)</button>
+  </div>
+</div>
+
+<!-- Latest Updates News Ticker -->
+<div class="ux4g-ticker-wrap">
+  <div class="ux4g-ticker">
+    🔔 <b>Latest Updates:</b> &nbsp;•&nbsp; SHA-256 Blockchain Medical Vaults now live across 5 specialized portals (Patient, Doctor, Hospital, Pharmacy, Admin) &nbsp;•&nbsp; One-time ₹150 Lifetime Vault Activation via UPI QR / Razorpay / PayPal &nbsp;•&nbsp; 24x7 Citizen Helpline: <b>022-49150800</b> &nbsp;•&nbsp; Press <b>Ctrl + F2</b> anytime for UX4G Accessibility Tools!
+  </div>
+</div>
+
+<!-- Sticky Side Tabs -->
+<div class="fixed-side-wrap">
+  <a href="login.html" class="fixed-side-btn">🔐 Go to Portal</a>
+  <a href="register.html" class="fixed-side-btn teal">📝 Register (₹150)</a>
+</div>
 
 <div class="mesh-bg"></div>
 
@@ -796,6 +924,45 @@ a { text-decoration: none; color: inherit; }
 </section>
 
 <!-- ============================================================
+     FAQ & CITIZEN CHARTER
+     ============================================================ -->
+<section class="faq-section" id="faq">
+  <div class="container" style="max-width:860px;">
+    <div class="section-label reveal">Help &amp; Citizen Charter</div>
+    <h2 class="section-title reveal">Frequently Asked Questions</h2>
+    <div class="faq-item open" onclick="this.classList.toggle('open')">
+      <button type="button" class="faq-q">How does SecureMedChain protect my medical records? <span class="arrow">▼</span></button>
+      <div class="faq-a">Every uploaded record and prescription is hashed using SHA-256 and anchored to an immutable ledger. Only doctors and hospitals you authorize can view your clinical history.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <button type="button" class="faq-q">How do I register and activate my Blockchain Vault? <span class="arrow">▼</span></button>
+      <div class="faq-a">Click <b>Register (₹150)</b>, fill in your details, complete the one-time ₹150 activation via UPI QR / Razorpay / PayPal, and once Admin verifies your entry, your Login ID &amp; Password are generated.</div>
+    </div>
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <button type="button" class="faq-q">What is the Citizen Helpline number? <span class="arrow">▼</span></button>
+      <div class="faq-a">For support, call <b>022-49150800</b> or contact the Super Admin via the Portal.</div>
+    </div>
+  </div>
+</section>
+
+<!-- UX4G Accessibility Drawer (Ctrl+F2) -->
+<div class="a11y-drawer" id="a11yDrawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <b style="color:#00F5E4;font-size:14px;">♿ UX4G Accessibility</b>
+    <button type="button" class="ux4g-btn" onclick="toggleA11yDrawer()">✕</button>
+  </div>
+  <div class="a11y-grid">
+    <button type="button" class="ux4g-btn" onclick="setFontSize(1.15)">Bigger Text</button>
+    <button type="button" class="ux4g-btn" onclick="setFontSize(0.9)">Smaller Text</button>
+    <button type="button" class="ux4g-btn" onclick="document.body.classList.toggle('a11y-dyslexic')">Dyslexia Font</button>
+    <button type="button" class="ux4g-btn" onclick="document.body.classList.toggle('a11y-invert')">Invert Colors</button>
+    <button type="button" class="ux4g-btn" onclick="document.body.classList.toggle('a11y-pause')">Pause Motion</button>
+    <button type="button" class="ux4g-btn" onclick="speakSummary()">🔊 Read Page</button>
+  </div>
+  <button type="button" class="ux4g-btn" style="width:100%;margin-top:10px;" onclick="resetA11y()">Reset All</button>
+</div>
+
+<!-- ============================================================
      FOOTER
      ============================================================ -->
 <footer class="footer">
@@ -856,6 +1023,47 @@ a { text-decoration: none; color: inherit; }
       document.getElementById('navLinks').classList.remove('open');
     });
   });
+
+  // UX4G Accessibility & Language Switcher
+  function setFontSize(scale) { document.documentElement.style.fontSize = (16 * scale) + "px"; }
+  function setTheme(bg, accent) {
+    document.documentElement.style.setProperty("--bg", bg);
+    document.documentElement.style.setProperty("--teal", accent);
+  }
+  function toggleA11yDrawer() { document.getElementById("a11yDrawer").classList.toggle("open"); }
+  function resetA11y() {
+    document.documentElement.style.fontSize = "16px";
+    document.body.classList.remove("a11y-dyslexic", "a11y-invert", "a11y-pause");
+    setTheme("#050D1A", "#00ADB5");
+  }
+  function speakSummary() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance("Welcome to SecureMedChain, a decentralized medical records management system secured by SHA-256 blockchain."));
+    }
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "F2") { e.preventDefault(); toggleA11yDrawer(); }
+  });
+
+  let isMarathi = false;
+  function toggleLanguage() {
+    isMarathi = !isMarathi;
+    const h1 = document.querySelector(".hero h1");
+    const lead = document.querySelector(".hero .lead");
+    const cta = document.querySelector(".nav-cta");
+    if (isMarathi) {
+      if (h1) h1.innerHTML = 'तुमचा आरोग्य डेटा,<br><span class="gradient">तुमच्या नियंत्रणात.</span>';
+      if (lead) lead.textContent = 'Spring Boot आणि SHA-256 ब्लॉकचेनवर आधारित विकेंद्रित वैद्यकीय नोंदी प्रणाली. सुरक्षित, पारदर्शक आणि रुग्ण-नियंत्रित प्रवेश.';
+      if (cta) cta.textContent = 'लॉगिन →';
+      document.getElementById("langBtn").textContent = "🌐 English";
+    } else {
+      if (h1) h1.innerHTML = 'Your Health Data,<br><span class="gradient">Your Control.</span>';
+      if (lead) lead.textContent = 'A decentralized medical records management system built with Spring Boot & SHA-256 blockchain. Patient-controlled access, tamper-evident records, and IPFS-powered storage.';
+      if (cta) cta.textContent = 'Login →';
+      document.getElementById("langBtn").textContent = "🌐 मराठी / EN";
+    }
+  }
 </script>
 
 </body>
